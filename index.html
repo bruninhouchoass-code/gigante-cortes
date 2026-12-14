@@ -1349,11 +1349,9 @@
   // mostra calendário e horários na hora; agendamentos carregam em segundo plano
   renderAll();
   load(false);
-  // atualiza só quando voltar para a aba: atualizar sozinho de 45 em 45s
-  // gastava o limite diário do banco (50 por dia) e travava tudo
-  document.addEventListener("visibilitychange",function(){
-    if(!document.hidden && !busy) load(false);
-  });
+  // sem atualização automática: só carrega ao abrir a página, no botão
+  // Atualizar e confere de novo na hora de agendar (pedido do Bruno
+  // 14/12/2026, para não ficar gastando pedido à toa com gente entrando)
 })();
 </script>
 </body>
