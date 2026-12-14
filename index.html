@@ -799,9 +799,12 @@
       if(t==="ALMOCO"){
         return '<button type="button" class="slot lunch" disabled><span class="t">—</span><span class="st">Almoço</span></button>';
       }
-      var taken=isTaken(selectedDate,t);
-      if(taken){
+      var hasClient=DB.bookings.some(function(b){return b.date===selectedDate&&b.time===t&&b.status!=="cancelado";});
+      if(hasClient){
         return '<button type="button" class="slot taken" data-taken="'+t+'"><span class="t">'+t+'</span><span class="st">Reservado</span></button>';
+      }
+      if(isBlocked(selectedDate,t)){
+        return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Indisponível</span></button>';
       }
       if(selectedDate===todayStr() && slotDateTime(selectedDate,t).getTime()<=Date.now()){
         return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Passou</span></button>';
