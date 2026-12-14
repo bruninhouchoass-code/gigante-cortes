@@ -471,6 +471,10 @@
   // dias fechados além do domingo (o barbeiro avisou que não abre)
   var CLOSED_DAYS={"2026-12-17":true,"2026-12-21":true};
   function isClosed(ds){ return weekday(ds)===0 || !!CLOSED_DAYS[ds]; }
+  // dia que já passou não tem mais horário (nem no calendário, nem no painel);
+  // a agenda começa em 11/12/2026
+  function todayStr(){ var n=new Date(); return dateStr(n.getFullYear(),n.getMonth()+1,n.getDate()); }
+  function isPastDay(ds){ return ds<todayStr() || ds<"2026-12-11"; }
   function money(v){ return "R$ "+Number(v).toFixed(2).replace(".",","); }
   function esc(s){
     return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -479,13 +483,16 @@
   }
   function $(id){ return document.getElementById(id); }
 
-  // dia inicial: hoje se estiver entre 11 e 31/12/2026, senão dia 11
+  // dia inicial: hoje (dentro de dez/2026–jan/2027), pulando dia fechado ou já passado
   var now = new Date();
-  var selectedDate = "2026-12-11";
-  if(now.getFullYear()===2026 && now.getMonth()===11 && now.getDate()>=11 && now.getDate()<=31){
-    selectedDate = dateStr(2026,12,now.getDate());
-    if(isClosed(selectedDate) && now.getDate()<31) selectedDate = dateStr(2026,12,now.getDate()+1);
+  var selectedDate = dateStr(now.getFullYear(),now.getMonth()+1,now.getDate());
+  if(selectedDate<"2026-12-11") selectedDate="2026-12-11";
+  if(selectedDate>"2027-01-31") selectedDate="2027-01-31";
+  while((isClosed(selectedDate) || isPastDay(selectedDate)) && selectedDate<"2027-01-31"){
+    var nd=new Date(selectedDate+"T12:00:00"); nd.setDate(nd.getDate()+1);
+    selectedDate=dateStr(nd.getFullYear(),nd.getMonth()+1,nd.getDate());
   }
+  calYear=yearNum(selectedDate); calMonth=monthNum(selectedDate);
   var panelDate = selectedDate;
 
   /* ---------- horários de cada dia ---------- */
@@ -496,6 +503,7 @@
   }
   function slotsFor(ds){
     var d = dayNum(ds);
+    if(isPastDay(ds)) return []; // dia que já passou não tem mais horário
     if(isClosed(ds)) return []; // domingo e dias fechados
     if(isDecDay(ds,22)) return ["07:00","08:00","09:00","10:00","11:00","ALMOCO","14:00","14:30","15:00","15:30","16:00","16:30","17:00","18:00","19:00","20:00"];
     if(isDecDay(ds,23) || isDecDay(ds,30)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
@@ -515,8 +523,12 @@
     return false;
   }
   function freeCount(ds){
-    var slots=slotsFor(ds), n=0;
-    for(var i=0;i<slots.length;i++){ if(slots[i]!=="ALMOCO" && !isTaken(ds,slots[i])) n++; }
+    var slots=slotsFor(ds), n=0, nowMs=Date.now();
+    for(var i=0;i<slots.length;i++){
+      if(slots[i]==="ALMOCO" || isTaken(ds,slots[i])) continue;
+      if(ds===todayStr() && slotDateTime(ds,slots[i]).getTime()<=nowMs) continue; // horário de hoje que já passou
+      n++;
+    }
     return n;
   }
   function slotDateTime(ds,time){
@@ -693,8 +705,8 @@
     for(var d=1;d<=daysInMonth;d++){
       var ds=dateStr(calYear,calMonth,d), wd=weekday(ds);
       var cls="day", sub="", tag="";
-      var isPast = (calYear===2026 && calMonth===12 && d<11);
-      if(isPast){ cls+=" past"; sub="—"; }
+      var isPast = isPastDay(ds);
+      if(isPast){ cls+=" past"; sub="Passou"; }
       else if(isClosed(ds)){ cls+=" closed"; sub="Fechado"; }
       else{
         // dias e contagem vêm da tabela fixa: aparecem na hora,
@@ -738,7 +750,8 @@
     var d=dayNum(selectedDate), wd=weekday(selectedDate);
     $("dayTitle").textContent = fmtDate(selectedDate).replace(/^./,function(c){return c.toUpperCase();});
     var sub;
-    if(wd===0) sub="Domingo a barbearia fecha. Escolhe outro dia no calendário.";
+    if(isPastDay(selectedDate)) sub="Esse dia já passou. Escolhe outro dia no calendário.";
+    else if(wd===0) sub="Domingo a barbearia fecha. Escolhe outro dia no calendário.";
     else if(isClosed(selectedDate)) sub="Nesse dia a barbearia não abre. Escolhe outro dia no calendário.";
     else if(isDecDay(selectedDate,22)) sub="Dia só para químicas: Nevou e Luzes. Toca num horário livre para marcar.";
     else if(isDecDay(selectedDate,23)) sub="Horário estendido até meia-noite. Toca num horário livre para marcar.";
@@ -746,6 +759,11 @@
     else sub="Toca num horário livre para marcar. Os marcados aparecem como Reservado.";
     $("daySub").textContent=sub;
 
+    if(isPastDay(selectedDate)){
+      $("times").innerHTML='<div class="closed-msg" style="grid-column:1/-1">Esse dia já passou.<br>Escolhe outro dia aí em cima. ✂️</div>';
+      $("waitBtn").style.display="none";
+      return;
+    }
     if(isClosed(selectedDate)){
       $("times").innerHTML='<div class="closed-msg" style="grid-column:1/-1">'+(wd===0?"Fechado no domingo.":"Fechado nesse dia.")+'<br>Escolhe outro dia aí em cima. ✂️</div>';
       $("waitBtn").style.display="none";
@@ -760,6 +778,9 @@
       var taken=isTaken(selectedDate,t);
       if(taken){
         return '<button type="button" class="slot taken" data-taken="'+t+'"><span class="t">'+t+'</span><span class="st">Reservado</span></button>';
+      }
+      if(selectedDate===todayStr() && slotDateTime(selectedDate,t).getTime()<=Date.now()){
+        return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Passou</span></button>';
       }
       return '<button type="button" class="slot free'+(selectedTime===t?" sel":"")+'" data-time="'+t+'" aria-pressed="'+(selectedTime===t)+'"><span class="t">'+t+'</span><span class="st">'+(selectedTime===t?"Escolhido":"Livre")+"</span></button>";
     }).join("");
@@ -877,6 +898,9 @@
     }
 
     if(!selectedTime){ formError("Escolhe um horário livre no passo 3."); $("times").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    if(isPastDay(selectedDate) || slotDateTime(selectedDate,selectedTime).getTime()<=Date.now()){
+      formError("Esse horário já passou. Escolhe outro horário livre."); selectedTime=null; renderAll(); return;
+    }
     if(!selectedPayment){ formError("Escolhe a forma de pagamento: dinheiro, Pix ou cartão."); $("payWrap").scrollIntoView({behavior:"smooth",block:"center"}); return; }
     var time=selectedTime, date=selectedDate, payment=selectedPayment;
     var bookingId="b"+Date.now()+Math.floor(Math.random()*100000);
@@ -980,7 +1004,7 @@
     for(var pj=1;pj<=31;pj++) panelDays.push(dateStr(2027,1,pj));
     for(var pi=0;pi<panelDays.length;pi++){
       var ds=panelDays[pi];
-      opts+='<option value="'+ds+'"'+(ds===panelDate?" selected":"")+">"+fmtDate(ds).replace(/^./,function(c){return c.toUpperCase();})+(isClosed(ds)?" (fechado)":"")+"</option>";
+      opts+='<option value="'+ds+'"'+(ds===panelDate?" selected":"")+">"+fmtDate(ds).replace(/^./,function(c){return c.toUpperCase();})+(isPastDay(ds)?" (já passou)":isClosed(ds)?" (fechado)":"")+"</option>";
     }
     $("panelDate").innerHTML=opts;
 
@@ -1005,7 +1029,7 @@
     var total=list.reduce(function(s,b){return s+(Number(b.price)||0);},0);
     $("stats").innerHTML=
       stat(list.length,"Clientes no dia")+stat(conf,"Confirmados")
-      +stat(money(total),"Previsto no dia")+stat(isClosed(panelDate)?"—":freeCount(panelDate),"Horários livres");
+      +stat(money(total),"Previsto no dia")+stat((isClosed(panelDate)||isPastDay(panelDate))?"—":freeCount(panelDate),"Horários livres");
 
     // agendamentos / lembretes do dia
     $("bookingsTitle").textContent="Agendamentos e lembretes — "+fmtDateShort(panelDate);
