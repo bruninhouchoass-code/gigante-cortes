@@ -1093,7 +1093,7 @@
 
     // reservar manualmente, com nome (só o painel vê)
     $("reserveDateLbl").textContent=fmtDateShort(panelDate);
-    var freeSlots=slotsFor(panelDate).filter(function(t){ return t!=="ALMOCO" && !isTaken(panelDate,t); });
+    var freeSlots=slotsFor(panelDate).filter(function(t){ return t!=="ALMOCO" && !isTaken(panelDate,t) && slotDateTime(panelDate,t).getTime()>Date.now(); });
     $("reserveTime").innerHTML = freeSlots.length
       ? freeSlots.map(function(t){ return '<option value="'+t+'">'+t+"</option>"; }).join("")
       : '<option value="">Sem horário livre</option>';
@@ -1344,6 +1344,7 @@
     var svc=svcIdx===""?null:SERVICES[parseInt(svcIdx,10)];
     var payment=$("reservePayment").value;
     if(!time){ toast("Não tem horário livre nesse dia para reservar."); return; }
+    if(slotDateTime(panelDate,time).getTime()<=Date.now()){ toast("Esse horário já passou. Escolhe outro."); renderPanel(); return; }
     if(name.length<2){
       toast("Põe o nome da pessoa para reservar o horário.");
       $("reserveName").focus();
@@ -1461,6 +1462,7 @@
     lastClockSig=sig;
     if(selectedTime && slotDateTime(selectedDate,selectedTime).getTime()<=Date.now()) selectedTime=null;
     renderCalendar(); renderTimes(); renderSummary();
+    if(unlocked) renderPanel(); // some com horário que já passou do "reservar manualmente"
   },20000);
 })();
 </script>
