@@ -413,7 +413,10 @@
       <div id="panelReserved" style="margin-top:12px"></div>
 
       <h3>Bloquear horários</h3>
-      <p class="day-sub">Não vai atender nesse dia ou num horário? Bloqueia aqui que o cliente não consegue marcar. Pra desfazer, toca em liberar.</p>
+      <p class="day-sub">Não vai atender nesse dia ou num horário? Escolhe o dia aqui, bloqueia e o cliente não consegue marcar. Pra desfazer, toca em liberar.</p>
+      <div class="date-row" style="margin-bottom:12px">
+        <select id="blockDate" aria-label="Dia para bloquear"></select>
+      </div>
       <div id="panelBlock"></div>
 
       <h3>Lista de espera</h3>
@@ -1028,6 +1031,7 @@
       opts+='<option value="'+ds+'"'+(ds===panelDate?" selected":"")+">"+fmtDate(ds).replace(/^./,function(c){return c.toUpperCase();})+(isPastDay(ds)?" (já passou)":isClosed(ds)?" (fechado)":isDayBlocked(ds)?" (bloqueado)":"")+"</option>";
     }
     $("panelDate").innerHTML=opts;
+    $("blockDate").innerHTML=opts;
 
     // próximo cliente
     var upcoming=DB.bookings.filter(function(b){ return b.status!=="cancelado" && slotDateTime(b.date,b.time)>=new Date(); })
@@ -1316,6 +1320,7 @@
   $("refreshBtn").addEventListener("click",function(){ load(true); });
   $("panelRefresh").addEventListener("click",function(){ load(true); });
   $("panelDate").addEventListener("change",function(){ panelDate=this.value; renderPanel(); });
+  $("blockDate").addEventListener("change",function(){ panelDate=this.value; renderPanel(); });
   // serviços do agendamento manual (preenche uma vez, sem apagar a escolha)
   $("reserveService").innerHTML='<option value="">Não informado</option>'
     + SERVICES.map(function(s,i){
