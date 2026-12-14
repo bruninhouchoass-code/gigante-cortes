@@ -1215,6 +1215,7 @@
     });
     on("[data-blockday]",function(){
       var blocking=this.getAttribute("data-blockday")==="1";
+      if(blocking && !confirm("Bloquear o dia inteiro ("+fmtDate(panelDate)+")?\n\nPro cliente, esse dia vai aparecer como FECHADO e ninguém consegue marcar.")) return;
       panelAction(function(fresh){
         if(blocking){
           var slots=slotsFor(panelDate);
