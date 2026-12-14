@@ -436,8 +436,8 @@
   var PANEL_HASH = "c6f9cb331752770ff615730bb21940628f355289185ecff3813281b93eb75acd";
 
   var SERVICES = [
-    {name:"Corte Navalhado", price:35, note:"", chem:false},
-    {name:"Corte simples", price:25, note:"", chem:false},
+    {name:"Corte Navalhado e Sobrancelha", price:35, note:"", chem:false},
+    {name:"Corte simples", price:30, note:"", chem:false},
     {name:"Barba", price:20, note:"", chem:false},
     {name:"Sobrancelha", price:10, note:"", chem:false},
     {name:"Bigode", price:5, note:"", chem:false},
@@ -543,7 +543,7 @@
   /* ---------- formato compacto (o banco gratuito só aceita ~850 bytes por gravação) ---------- */
   function enc(s){ try{ return encodeURIComponent(String(s==null?"":s)); }catch(e){ return ""; } }
   function dec(s){ try{ return decodeURIComponent(s||""); }catch(e){ return s||""; } }
-  // agendamento -> texto curto: "HH:MM=nome" (corte simples R$25 confirmado, sem telefone nem pagamento)
+  // agendamento -> texto curto: "HH:MM=nome" (corte simples R$30 confirmado, sem telefone nem pagamento)
   // ou "HH:MM=nome|telefone|serviço|preço|status|id|pagamento" quando tem mais dados.
   // o id é guardado para o agendamento continuar sendo o mesmo depois de recarregar
   // (sem ele, o botão "Cancelar este agendamento" e o "Ver meus horários" não achavam o agendamento).
@@ -555,7 +555,7 @@
       if(!b || b.status==="cancelado" || !b.date || !b.time) continue;
       var isShort=(!b.phone) && (!b.payment)
         && (b.service==="Corte simples")
-        && (Number(b.price)===25)
+        && (Number(b.price)===30)
         && (b.status==="confirmado");
       var entry=b.time+"="+enc(b.name||"");
       if(!isShort){
@@ -583,7 +583,7 @@
         var time=entries[j].slice(0,eq);
         var f=entries[j].slice(eq+1).split("|");
         var b={id:"c"+date.replace(/-/g,"")+time.replace(":",""),date:date,time:time,
-          name:dec(f[0]),phone:"",service:"Corte simples",price:25,status:"confirmado",payment:""};
+          name:dec(f[0]),phone:"",service:"Corte simples",price:30,status:"confirmado",payment:""};
         if(f.length>=5){
           b.phone=dec(f[1]);
           b.service=dec(f[2]);
