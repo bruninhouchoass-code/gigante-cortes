@@ -1350,9 +1350,26 @@
   // mostra calendário e horários na hora; agendamentos carregam em segundo plano
   renderAll();
   load(false);
-  // sem atualização automática: só carrega ao abrir a página, no botão
-  // Atualizar e confere de novo na hora de agendar (pedido do Bruno
+  // sem atualização automática do banco: só carrega ao abrir a página, no
+  // botão Atualizar e confere de novo na hora de agendar (pedido do Bruno
   // 14/12/2026, para não ficar gastando pedido à toa com gente entrando)
+  // mas o relógio da tela é automático: quando um horário de hoje passa,
+  // ele vira "Passou" sozinho, sem buscar nada no banco
+  function clockSig(){
+    var t=todayStr(), slots=slotsFor(t), n=0;
+    for(var i=0;i<slots.length;i++){
+      if(slots[i]!=="ALMOCO" && slotDateTime(t,slots[i]).getTime()<=Date.now()) n++;
+    }
+    return t+"|"+n;
+  }
+  var lastClockSig=clockSig();
+  setInterval(function(){
+    var sig=clockSig();
+    if(sig===lastClockSig) return;
+    lastClockSig=sig;
+    if(selectedTime && slotDateTime(selectedDate,selectedTime).getTime()<=Date.now()) selectedTime=null;
+    renderCalendar(); renderTimes(); renderSummary();
+  },20000);
 })();
 </script>
 </body>
