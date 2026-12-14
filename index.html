@@ -264,7 +264,7 @@
   <main class="grid">
     <div>
       <section class="card" aria-label="Escolha o serviço">
-        <div class="step"><span class="num">1</span><h2>Escolha o serviço</h2></div>
+        <div class="step"><span class="num">1</span><h2>Escolha o serviço <span style="font-weight:600;color:var(--muted);font-size:14px">(pode marcar mais de um)</span></h2></div>
         <div class="services" id="services"></div>
       </section>
 
@@ -456,7 +456,9 @@
 
   var DB = {bookings:[], reserved:[], waitlist:[], version:1};
   var loaded = false, busy = false;
-  var selectedService = null, selectedTime = null, selectedPayment = null;
+  var selectedServices = [], selectedTime = null, selectedPayment = null; // pode marcar mais de um serviço (ex.: corte + barba)
+  function svcName(){ return selectedServices.map(function(i){return SERVICES[i].name;}).join(" + "); }
+  function svcPrice(){ return selectedServices.reduce(function(s,i){return s+SERVICES[i].price;},0); }
   var mode = "booking"; // booking | waitlist
   var unlocked = false;
   var lastBookingId = null; // agendamento recém-criado, para cancelar na tela de sucesso
@@ -698,8 +700,9 @@
     var chemOnly = isDecDay(selectedDate,22);
     $("services").innerHTML = SERVICES.map(function(s,i){
       var off = chemOnly && !s.chem;
-      return '<button type="button" class="service'+(selectedService===i?" sel":"")+(off?" off":"")+'" data-svc="'+i+'" aria-pressed="'+(selectedService===i)+'">'
-        +'<span class="name">'+esc(s.name)+'</span>'
+      var sel = selectedServices.indexOf(i)>=0;
+      return '<button type="button" class="service'+(sel?" sel":"")+(off?" off":"")+'" data-svc="'+i+'" aria-pressed="'+sel+'">'
+        +'<span class="name">'+(sel?"✓ ":"")+esc(s.name)+'</span>'
         +(s.note?'<span class="note">'+esc(s.note)+'</span>':"")
         +'<span class="price">'+money(s.price)+'</span></button>';
     }).join("");
@@ -711,7 +714,10 @@
           toast("Dia 22 é só para químicas: Nevou ou Luzes.");
           return;
         }
-        selectedService=idx; renderServices(); renderSummary();
+        var pos=selectedServices.indexOf(idx);
+        if(pos>=0) selectedServices.splice(pos,1); else selectedServices.push(idx);
+        selectedServices.sort(function(a,b){return a-b;});
+        renderServices(); renderSummary();
       });
     }
   }
@@ -754,8 +760,8 @@
         selectedDate=this.getAttribute("data-day");
         selectedTime=null;
         if(mode==="waitlist") setMode("booking");
-        if(isDecDay(selectedDate,22) && selectedService!==null && !SERVICES[selectedService].chem){
-          selectedService=null;
+        if(isDecDay(selectedDate,22) && selectedServices.some(function(i){return !SERVICES[i].chem;})){
+          selectedServices=selectedServices.filter(function(i){return SERVICES[i].chem;});
           toast("Dia 22 é só para químicas. Escolhe Nevou ou Luzes.");
         }
         renderAll();
@@ -835,13 +841,13 @@
     if(mode==="waitlist"){
       box.className="summary show";
       box.innerHTML="Lista de espera para <b>"+esc(fmtDate(selectedDate))+"</b>"
-        +(selectedService!==null?" · <b>"+esc(SERVICES[selectedService].name)+"</b>":"")
+        +(selectedServices.length?" · <b>"+esc(svcName())+"</b>":"")
         +". Se liberar horário, o barbeiro te chama no WhatsApp.";
       return;
     }
-    if(selectedService===null && !selectedTime){ box.className="summary"; box.innerHTML=""; return; }
+    if(!selectedServices.length && !selectedTime){ box.className="summary"; box.innerHTML=""; return; }
     var parts=[];
-    if(selectedService!==null) parts.push("<b>"+esc(SERVICES[selectedService].name)+"</b> · "+money(SERVICES[selectedService].price));
+    if(selectedServices.length) parts.push("<b>"+esc(svcName())+"</b> · "+money(svcPrice()));
     parts.push(esc(fmtDate(selectedDate)));
     if(selectedTime) parts.push("às <b>"+selectedTime+"</b>");
     if(selectedPayment) parts.push("Pagamento: <b>"+esc(selectedPayment)+"</b>");
@@ -889,9 +895,9 @@
     ev.preventDefault();
     if(busy) return;
     formError("");
-    if(selectedService===null){ formError("Primeiro escolhe o serviço lá em cima (passo 1)."); window.scrollTo({top:0,behavior:"smooth"}); return; }
-    var svc=SERVICES[selectedService];
-    if(isDecDay(selectedDate,22) && !svc.chem){ formError("Dia 22 é só para químicas: escolhe Nevou ou Luzes."); return; }
+    if(!selectedServices.length){ formError("Primeiro escolhe o serviço lá em cima (passo 1)."); window.scrollTo({top:0,behavior:"smooth"}); return; }
+    var svc={name:svcName(), price:svcPrice()};
+    if(isDecDay(selectedDate,22) && selectedServices.some(function(i){return !SERVICES[i].chem;})){ formError("Dia 22 é só para químicas: escolhe Nevou ou Luzes."); return; }
     var c=validateClient();
     if(c.error){ formError(c.error); return; }
 
