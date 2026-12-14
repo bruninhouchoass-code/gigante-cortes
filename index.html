@@ -1127,6 +1127,7 @@
           var bk=DB.bookings.filter(function(b){return b.date===panelDate&&b.time===t&&b.status!=="cancelado";})[0];
           if(bk) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Cliente</span></button>';
           if(isBlocked(panelDate,t)) return '<button type="button" class="slot taken" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Bloqueado</span></button>';
+          if(slotDateTime(panelDate,t).getTime()<=Date.now()) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Passou</span></button>';
           return '<button type="button" class="slot free" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Livre</span></button>';
         }).join("")
         +"</div>";
