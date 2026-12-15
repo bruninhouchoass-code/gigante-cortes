@@ -743,14 +743,16 @@
         // dias e contagem vêm da tabela fixa: aparecem na hora,
         // mesmo se o banco externo demorar ou falhar
         var free=freeCount(ds);
-        if(free===0) sub='<span class="s full">Lotado</span>';
+        var allPassed = ds===todayStr() && slotsFor(ds).filter(function(t){ return t!=="ALMOCO"; }).every(function(t){ return slotDateTime(ds,t).getTime()<=Date.now(); });
+        if(allPassed){ cls+=" past"; sub="Passou"; }
+        else if(free===0) sub='<span class="s full">Lotado</span>';
         else sub='<span class="s free">'+free+(free===1?" livre":" livres")+"</span>";
         if(isDecDay(ds,22)) tag='<span class="tag">Quím.</span>';
         if(isDecDay(ds,23)) tag='<span class="tag">00h</span>';
         if(isDecDay(ds,24)) tag='<span class="tag">Véspera</span>';
       }
       if(ds===selectedDate) cls+=" sel";
-      var subHtml = (!isPast && !isClosed(ds) && !dayBlocked) ? sub : '<span class="s">'+sub+"</span>";
+      var subHtml = (sub.indexOf("<span")===0) ? sub : '<span class="s">'+sub+"</span>";
       html+='<button type="button" class="'+cls+'" data-day="'+ds+'" '+(isPast?"disabled":"")+' aria-pressed="'+(ds===selectedDate)+'">'
         +'<span class="d">'+d+"</span>"+tag+subHtml+"</button>";
     }
