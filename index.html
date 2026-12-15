@@ -787,6 +787,7 @@
     $("dayTitle").textContent = fmtDate(selectedDate).replace(/^./,function(c){return c.toUpperCase();});
     var sub;
     if(isPastDay(selectedDate)) sub="Esse dia já passou. Escolhe outro dia no calendário.";
+    else if(selectedDate==="2026-12-27") sub="Domingo aberto no fim de ano! Toca num horário livre para marcar.";
     else if(wd===0) sub="Domingo a barbearia fecha. Escolhe outro dia no calendário.";
     else if(isClosed(selectedDate) || isDayBlocked(selectedDate)) sub="Nesse dia a barbearia não abre. Escolhe outro dia no calendário.";
     else if(isDecDay(selectedDate,22)) sub="Dia só para químicas: Nevou e Luzes. Toca num horário livre para marcar.";
