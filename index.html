@@ -553,7 +553,7 @@
     {name:"Luzes", price:90, note:"Corte incluso", chem:true}
   ];
 
-  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], version:1};
+  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], version:1};
   var loaded = false, busy = false;
   var selectedServices = [], selectedTime = null, selectedPayment = null; // pode marcar mais de um serviço (ex.: corte + barba)
   function svcName(){ return selectedServices.map(function(i){return SERVICES[i].name;}).join(" + "); }
@@ -580,7 +580,7 @@
   function isDecDay(ds,d){ return yearNum(ds)===2026 && monthNum(ds)===12 && dayNum(ds)===d; }
   // dias fechados além do domingo (o barbeiro avisou que não abre)
   var CLOSED_DAYS={"2026-12-17":true,"2026-12-21":true,"2026-12-25":true,"2027-01-01":true};
-  function isClosed(ds){ if(ds==="2026-12-27") return false; return weekday(ds)===0 || !!CLOSED_DAYS[ds]; }
+  function isClosed(ds){ if(DB.openDays && DB.openDays.indexOf(ds)>=0) return false; if(ds==="2026-12-27") return false; return weekday(ds)===0 || !!CLOSED_DAYS[ds]; }
   // dia que já passou não tem mais horário (nem no calendário, nem no painel);
   // a agenda começa em 11/12/2026
   function todayStr(){ var n=new Date(); return dateStr(n.getFullYear(),n.getMonth()+1,n.getDate()); }
@@ -752,6 +752,7 @@
       reserved: Array.isArray(data.reserved)?data.reserved:[],
       waitlist: Array.isArray(data.waitlist)?data.waitlist:[],
       reviews: Array.isArray(data.reviews)?data.reviews:[],
+      openDays: Array.isArray(data.openDays)?data.openDays:[],
       version: typeof data.version==="number"?data.version:1
     };
   }
@@ -773,10 +774,10 @@
       .then(normalize);
   }
   function saveDB(db){
-    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],version:(db.version||1)+1,compact:packBookings(db.bookings)};
+    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],version:(db.version||1)+1,compact:packBookings(db.bookings)};
     return fetchTimeout(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},60000)
       .then(function(r){ if(!r.ok) throw new Error("PUT "+r.status);
-        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],version:payload.version}; });
+        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],version:payload.version}; });
   }
   // lê fresco, aplica a mudança, salva a lista completa
   // (tempo maior aqui: o banco gratuito às vezes demora dezenas de segundos e
@@ -1356,11 +1357,16 @@
 
     // bloquear horários: botão do dia inteiro + tocar num horário
     var blockHtml="";
-    if(isPastDay(panelDate) || isClosed(panelDate)){
-      blockHtml='<p class="empty">'+(isPastDay(panelDate)?"Esse dia já passou.":"Nesse dia a barbearia já está fechada.")+'</p>';
+    if(isPastDay(panelDate)){
+      blockHtml='<p class="empty">Esse dia já passou.</p>';
+    }else if(isClosed(panelDate)){
+      blockHtml='<p class="empty">Nesse dia a barbearia está fechada.</p>'
+        +'<button type="button" class="big-btn" data-openday="1">🔓 Abrir esse dia</button>'
+        +'<p class="day-sub" style="margin-top:8px">Ao abrir, os horários que já passaram ficam como Encerrado e os próximos ficam livres pros clientes marcarem.</p>';
     }else{
       var dayBlocked=isDayBlocked(panelDate);
-      blockHtml='<button type="button" class="big-btn" data-blockday="'+(dayBlocked?"0":"1")+'">'
+      blockHtml=((DB.openDays&&DB.openDays.indexOf(panelDate)>=0)?'<button type="button" class="big-btn" data-openday="0">🔒 Fechar esse dia de novo</button><p class="day-sub" style="margin:8px 0">Esse dia foi aberto por ti no painel.</p>':"")
+        +'<button type="button" class="big-btn" data-blockday="'+(dayBlocked?"0":"1")+'">'
         +(dayBlocked?"✅ Liberar esse dia":"🚫 Bloquear esse dia")+"</button>"
         +'<p class="day-sub" style="margin:12px 0 8px">Ou toca num horário pra bloquear ou liberar só ele:</p>'
         +'<div class="times">'
@@ -1520,6 +1526,19 @@
         }
         return null;
       }, blocking?"Dia bloqueado 🚫 Cliente já marcado continua marcado.":"Dia liberado ✓");
+    });
+
+    on("[data-openday]",function(){
+      var opening=this.getAttribute("data-openday")==="1";
+      confirmarNaPagina(opening?("Abrir "+fmtDate(panelDate)+"? Os horários que já passaram ficam Encerrado e os próximos ficam livres pros clientes marcarem."):("Fechar "+fmtDate(panelDate)+" de novo?"),
+        opening?"Sim, abrir":"Sim, fechar","Voltar","primary",function(){
+      panelAction(function(fresh){
+        fresh.openDays=fresh.openDays||[];
+        if(opening){ if(fresh.openDays.indexOf(panelDate)<0) fresh.openDays.push(panelDate); }
+        else fresh.openDays=fresh.openDays.filter(function(x){return x!==panelDate;});
+        return null;
+      }, opening?"Dia aberto 🔓 Horários que já passaram ficam Encerrado.":"Dia fechado de novo 🔒");
+      });
     });
     on("[data-waitremove]",function(){
       var w=wl[parseInt(this.getAttribute("data-waitremove"),10)];
@@ -1913,7 +1932,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797389528";
+  var MINHA_VERSAO="1797390558";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
