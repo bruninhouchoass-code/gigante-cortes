@@ -1695,9 +1695,11 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         var nome=($("newSvcName")||{}).value||"", v=parseFloat(($("newSvcPrice")||{}).value);
         if(!nome.trim()){ toast("Põe o nome do serviço novo."); return; }
         if(isNaN(v)||v<0){ toast("Põe o preço do serviço novo."); return; }
-        var lista=SERVICES.map(function(s){return {name:s.name,price:priceOf(s),note:s.note||"",chem:!!s.chem,badge:s.badge||""};});
-        lista.push({name:nome.trim(),price:v,note:"",chem:false,badge:""});
-        panelAction(function(fresh){ fresh.services=lista; fresh.prices={}; return null; },"Serviço criado ✂️ Já aparece no site.");
+        confirmarNaPagina("Criar o serviço \u201C"+nome.trim()+"\u201D por R$ "+v+"? Ele já aparece no site pros clientes.","Sim, criar","Voltar","primary",function(){
+          var lista=SERVICES.map(function(s){return {name:s.name,price:priceOf(s),note:s.note||"",chem:!!s.chem,badge:s.badge||""};});
+          lista.push({name:nome.trim(),price:v,note:"",chem:false,badge:""});
+          panelAction(function(fresh){ fresh.services=lista; fresh.prices={}; return null; },"Serviço criado ✂️ Já aparece no site.");
+        });
       });
     }
     var dels=document.querySelectorAll("[data-del-svc]");
@@ -2156,7 +2158,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797397890";
+  var MINHA_VERSAO="1797398115";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
