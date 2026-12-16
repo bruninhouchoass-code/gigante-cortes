@@ -1262,6 +1262,11 @@
     return DB.bookings.filter(function(b){ return b.status!=="cancelado" && seen.indexOf(b.id)<0; });
   }
   var editingId=null;
+  function hourOptions(sel){
+    var out="";
+    for(var m=5*60;m<=23*60+30;m+=30){ var t=pad(Math.floor(m/60))+":"+pad(m%60); out+='<option value="'+t+'"'+(t===sel?" selected":"")+">"+t+"</option>"; }
+    return out;
+  }
   function renderPanel(){
     if(!unlocked) return;
     // seletor de dia: 11 a 31/dez e 01 a 31/jan
@@ -2005,7 +2010,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797390837";
+  var MINHA_VERSAO="1797391035";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
