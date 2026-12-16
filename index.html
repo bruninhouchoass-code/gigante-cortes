@@ -383,6 +383,22 @@
         <div class="form-error" id="myError" role="alert" style="margin-top:14px"></div>
         <div id="myBookings" style="margin-top:4px"></div>
       </section>
+
+      <section class="card" aria-label="Avaliações">
+        <div class="step"><span class="step-num">⭐</span><h2>O que os clientes dizem</h2></div>
+        <div id="reviewsList"></div>
+        <button class="big-btn" type="button" id="reviewOpenBtn" style="margin-top:12px">Avaliar a barbearia</button>
+        <div id="reviewForm" style="display:none;margin-top:14px">
+          <label class="f">Sua nota</label>
+          <div id="reviewStars" style="font-size:32px;letter-spacing:6px;cursor:pointer" aria-label="Escolher estrelas"></div>
+          <label class="f" for="reviewName">Seu nome</label>
+          <input type="text" id="reviewName" placeholder="Ex.: João" maxlength="40">
+          <label class="f" for="reviewText">Comentário</label>
+          <input type="text" id="reviewText" placeholder="Ex.: Melhor corte da cidade!" maxlength="140">
+          <button class="big-btn" type="button" id="reviewSendBtn" style="margin-top:12px">Enviar avaliação</button>
+          <p class="day-sub" style="margin-top:8px">Sem criar conta. A avaliação aparece no site depois que o barbeiro aprovar.</p>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -460,6 +476,9 @@
 
       <h3>Lista de espera</h3>
       <div id="panelWaitlist"></div>
+
+      <h3>Avaliações pra aprovar</h3>
+      <div id="panelReviews"></div>
     </div>
   </section>
 
@@ -494,7 +513,7 @@
     {name:"Luzes", price:90, note:"Corte incluso", chem:true}
   ];
 
-  var DB = {bookings:[], reserved:[], waitlist:[], version:1};
+  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], version:1};
   var loaded = false, busy = false;
   var selectedServices = [], selectedTime = null, selectedPayment = null; // pode marcar mais de um serviço (ex.: corte + barba)
   function svcName(){ return selectedServices.map(function(i){return SERVICES[i].name;}).join(" + "); }
@@ -689,6 +708,7 @@
       bookings: bookings,
       reserved: Array.isArray(data.reserved)?data.reserved:[],
       waitlist: Array.isArray(data.waitlist)?data.waitlist:[],
+      reviews: Array.isArray(data.reviews)?data.reviews:[],
       version: typeof data.version==="number"?data.version:1
     };
   }
@@ -710,10 +730,10 @@
       .then(normalize);
   }
   function saveDB(db){
-    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,version:(db.version||1)+1,compact:packBookings(db.bookings)};
+    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],version:(db.version||1)+1,compact:packBookings(db.bookings)};
     return fetchTimeout(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},60000)
       .then(function(r){ if(!r.ok) throw new Error("PUT "+r.status);
-        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,version:payload.version}; });
+        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],version:payload.version}; });
   }
   // lê fresco, aplica a mudança, salva a lista completa
   // (tempo maior aqui: o banco gratuito às vezes demora dezenas de segundos e
@@ -1415,8 +1435,55 @@
     el.style.display="";
     el.innerHTML="🎄 <b>Faltam "+dias+(dias===1?" dia":" dias")+" pro Natal!</b> Restam <b>"+livres+" horários</b> até a véspera — garante o teu antes que lote ✂️";
   }
+
+  var reviewStarsSel=5;
+  function starsTxt(n){ var s=""; for(var i=0;i<5;i++) s+= i<n?"⭐":"☆"; return s; }
+  function renderReviews(){
+    var approved=(DB.reviews||[]).filter(function(r){return r.approved;}).slice(-3).reverse();
+    $("reviewsList").innerHTML = approved.length
+      ? approved.map(function(r){
+          return '<div class="booking"><div class="meta"><span style="font-size:17px">'+starsTxt(r.stars)+'</span><br>“'+esc(r.text)+'”<br><b style="color:var(--text)">— '+esc(r.name)+'</b></div></div>';
+        }).join("")
+      : '<p class="empty">Ainda sem avaliações. Seja o primeiro a avaliar ✂️</p>';
+    $("reviewStars").innerHTML=[1,2,3,4,5].map(function(n){
+      return '<span data-star="'+n+'">'+(n<=reviewStarsSel?"⭐":"☆")+'</span>';
+    }).join("");
+    var els=$("reviewStars").querySelectorAll("[data-star]");
+    for(var i=0;i<els.length;i++) els[i].addEventListener("click",function(){
+      reviewStarsSel=parseInt(this.getAttribute("data-star"),10); renderReviews();
+    });
+  }
+  function renderPanelReviews(){
+    var pend=(DB.reviews||[]).filter(function(r){return !r.approved;});
+    $("panelReviews").innerHTML = pend.length
+      ? pend.map(function(r){
+          return '<div class="booking"><div class="meta"><span style="font-size:17px">'+starsTxt(r.stars)+'</span><br>“'+esc(r.text)+'”<br><b style="color:var(--text)">— '+esc(r.name)+'</b></div>'
+            +'<div class="actions"><button type="button" class="act confirm" data-revok="'+esc(r.id)+'">✓ Aprovar</button>'
+            +'<button type="button" class="act cancel" data-revdel="'+esc(r.id)+'">Apagar</button></div></div>';
+        }).join("")
+      : '<p class="empty">Nenhuma avaliação esperando.</p>';
+    function bind(sel,fn){
+      var els=$("panelReviews").querySelectorAll(sel);
+      for(var i=0;i<els.length;i++) els[i].addEventListener("click",fn);
+    }
+    bind("[data-revok]",function(){
+      var id=this.getAttribute("data-revok");
+      panelAction(function(fresh){
+        var r=(fresh.reviews||[]).filter(function(x){return x.id===id;})[0];
+        if(!r) return "Essa avaliação não existe mais.";
+        r.approved=true; return null;
+      },"Avaliação aprovada ⭐ Já aparece no site.");
+    });
+    bind("[data-revdel]",function(){
+      var id=this.getAttribute("data-revdel");
+      panelAction(function(fresh){
+        fresh.reviews=(fresh.reviews||[]).filter(function(x){return x.id!==id;});
+        return null;
+      },"Avaliação apagada.");
+    });
+  }
   function renderAll(){
-    renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel(); renderCountdown();
+    renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel(); renderCountdown(); renderReviews(); if(unlocked) renderPanelReviews();
   }
   function load(showOk,attempt){
     attempt=attempt||1;
@@ -1562,6 +1629,22 @@
       load(false).then(renderPanel);
     }
   }catch(e){}
+
+  $("reviewOpenBtn").addEventListener("click",function(){
+    var f=$("reviewForm");
+    f.style.display = f.style.display==="none" ? "" : "none";
+  });
+  $("reviewSendBtn").addEventListener("click",function(){
+    var name=$("reviewName").value.trim(), text=$("reviewText").value.trim();
+    if(!name || !text){ toast("Coloca teu nome e um comentário."); return; }
+    panelAction(function(fresh){
+      fresh.reviews=fresh.reviews||[];
+      fresh.reviews.push({id:"r"+Date.now(),name:name,stars:reviewStarsSel,text:text,approved:false});
+      return null;
+    },"Valeu pela avaliação! ⭐ Ela aparece no site depois que o barbeiro aprovar.",function(){
+      $("reviewName").value=""; $("reviewText").value=""; $("reviewForm").style.display="none";
+    });
+  });
   $("lockForm").addEventListener("submit",function(ev){
     ev.preventDefault();
     sha256Hex($("passInput").value).then(function(hash){
@@ -1649,7 +1732,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797381986";
+  var MINHA_VERSAO="1797382069";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
