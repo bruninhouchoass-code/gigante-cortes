@@ -1358,9 +1358,15 @@
     var monthPrefix=panelDate.slice(0,7);
     var monthList=DB.bookings.filter(function(b){ return b.status!=="cancelado" && b.date.slice(0,7)===monthPrefix; });
     function sumPrice(l){ return l.reduce(function(s,b){return s+(Number(b.price)||0);},0); }
+    var svcCount={}; monthList.forEach(function(b){ String(b.service||"").split(" + ").forEach(function(s){ if(s) svcCount[s]=(svcCount[s]||0)+1; }); });
+    var topSvc=Object.keys(svcCount).sort(function(a,b){return svcCount[b]-svcCount[a];})[0];
+    var payCount={}; monthList.forEach(function(b){ if(b.payment) payCount[b.payment]=(payCount[b.payment]||0)+1; });
+    var payTxt=Object.keys(payCount).map(function(k){return k+" "+payCount[k]+"x";}).join(" · ");
+    var media=monthList.length?sumPrice(monthList)/monthList.length:0;
     $("statsResumo").innerHTML=
       '<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Essa semana: '+weekList.length+" cliente"+(weekList.length===1?"":"s")+" · "+money(sumPrice(weekList))+'</div></div>'
-      +'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Esse mês: '+monthList.length+" cliente"+(monthList.length===1?"":"s")+" · "+money(sumPrice(monthList))+'</div></div>';
+      +'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Esse mês: '+monthList.length+" cliente"+(monthList.length===1?"":"s")+" · "+money(sumPrice(monthList))+'</div></div>'
+      +(topSvc?'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:15px">📊 Relatório do mês — mais pedido: '+esc(topSvc)+" ("+svcCount[topSvc]+"x) · média "+money(media)+" por cliente"+(payTxt?" · pagamento: "+esc(payTxt):"")+'</div></div>':"");
 
     // aguardando confirmacao (todos os dias, sem clicar dia por dia)
     var pend=DB.bookings.filter(function(b){ return b.status!=="cancelado" && b.status!=="confirmado" && slotDateTime(b.date,b.time)>=new Date(); })
@@ -2123,7 +2129,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797395295";
+  var MINHA_VERSAO="1797395662";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
