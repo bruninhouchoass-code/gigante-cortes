@@ -299,6 +299,9 @@
 
   body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   input,textarea,select{-webkit-user-select:text;user-select:text}
+.panel-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.panel-nav a{padding:9px 13px;border:1px solid var(--gold);border-radius:999px;color:var(--gold2,#e8c55a);text-decoration:none;font-size:14px;font-weight:600;background:rgba(201,162,39,.08)}
+.panel h3{margin-top:26px;padding-top:16px;border-top:1px solid rgba(201,162,39,.25);scroll-margin-top:16px}
 </style>
 </head>
 <body>
@@ -320,6 +323,7 @@
       <a class="chip" href="https://www.google.com/maps/search/?api=1&query=Rua+9+de+Julho%2C+24+-+Vila+C%C3%A9lia%2C+Piquete+-+SP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg><span class="lbl">Como chegar</span><span class="sub">Rua 9 de Julho, 24 — Vila Célia</span></a>
     </div>
     <div class="banner" id="banner" role="alert"></div>
+        <div class="banner info" id="noticeBanner"></div>
         <div class="banner show info">⚠️ Recado do barbeiro: no fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.</div>
         <div class="banner show info" id="countdownBanner" style="display:none"></div>
         <div class="banner show info" id="natalBanner" style="display:none"></div>
@@ -459,8 +463,11 @@
       </div>
 
       <div class="next-client" id="nextClient"></div>
+      <div class="panel-nav">
+        <a href="#secResumo">📋 Resumo</a><a href="#pendTitle">⏳ Confirmar</a><a href="#secReservar">✏️ Reservar</a><a href="#secRecado">📢 Recado</a><a href="#secBloquear">🚫 Bloquear / abrir dia</a><a href="#secEspera">🕐 Espera</a><a href="#secAval">⭐ Avaliações</a>
+      </div>
 
-      <h3>Resumo do dia</h3>
+      <h3 id="secResumo">📋 Resumo do dia</h3>
       <div class="date-row">
         <select id="panelDate" aria-label="Dia do painel"></select>
         <button class="refresh" type="button" id="panelRefresh">↻ Atualizar</button>
@@ -470,10 +477,10 @@
 
       <h3 id="pendTitle">⏳ Aguardando confirmação</h3>
       <div id="panelPending"></div>
-      <h3 id="bookingsTitle">Agendamentos do dia</h3>
+      <h3 id="bookingsTitle">💈 Agendamentos do dia</h3>
       <div id="panelBookings"></div>
 
-      <h3>Reservar horário manualmente</h3>
+      <h3 id="secReservar">✏️ Reservar horário manualmente</h3>
       <p class="day-sub">Coloque o nome da pessoa aqui. Para os clientes continua aparecendo só “Reservado”, sem nome — o nome, o telefone e o serviço ficam só neste painel.</p>
       <div class="reserve-form">
         <div class="full">
@@ -507,17 +514,28 @@
       </div>
       <div id="panelReserved" style="margin-top:12px"></div>
 
-      <h3>Bloquear horários</h3>
+      <h3 id="secRecado">📢 Recado pros clientes</h3>
+      <p class="day-sub">Escreve um aviso e ele aparece no topo do site hoje. Amanhã some sozinho.</p>
+      <div class="full">
+        <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h">
+        <div class="reserve-row" style="margin-top:8px">
+          <button type="button" id="noticeBtn">Publicar recado</button>
+          <button type="button" id="noticeDel">Apagar recado</button>
+        </div>
+        <p class="day-sub" id="noticeNow" style="margin-top:8px"></p>
+      </div>
+
+      <h3 id="secBloquear">🚫 Bloquear, fechar ou abrir dia</h3>
       <p class="day-sub">Não vai atender nesse dia ou num horário? Escolhe o dia aqui, bloqueia e o cliente não consegue marcar. Pra desfazer, toca em liberar.</p>
       <div class="date-row" style="margin-bottom:12px">
         <select id="blockDate" aria-label="Dia para bloquear"></select>
       </div>
       <div id="panelBlock"></div>
 
-      <h3>Lista de espera</h3>
+      <h3 id="secEspera">🕐 Lista de espera</h3>
       <div id="panelWaitlist"></div>
 
-      <h3>Avaliações pra aprovar</h3>
+      <h3 id="secAval">⭐ Avaliações pra aprovar</h3>
       <div id="panelReviews"></div>
     </div>
   </section>
@@ -553,7 +571,7 @@
     {name:"Luzes", price:90, note:"Corte incluso", chem:true}
   ];
 
-  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], version:1};
+  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], closedExtra:[], customHours:{}, notice:null, version:1};
   var loaded = false, busy = false;
   var selectedServices = [], selectedTime = null, selectedPayment = null; // pode marcar mais de um serviço (ex.: corte + barba)
   function svcName(){ return selectedServices.map(function(i){return SERVICES[i].name;}).join(" + "); }
@@ -580,7 +598,7 @@
   function isDecDay(ds,d){ return yearNum(ds)===2026 && monthNum(ds)===12 && dayNum(ds)===d; }
   // dias fechados além do domingo (o barbeiro avisou que não abre)
   var CLOSED_DAYS={"2026-12-17":true,"2026-12-21":true,"2026-12-25":true,"2027-01-01":true};
-  function isClosed(ds){ if(DB.openDays && DB.openDays.indexOf(ds)>=0) return false; if(ds==="2026-12-27") return false; return weekday(ds)===0 || !!CLOSED_DAYS[ds]; }
+  function isClosed(ds){ if(DB.closedExtra && DB.closedExtra.indexOf(ds)>=0) return true; if(DB.openDays && DB.openDays.indexOf(ds)>=0) return false; if(ds==="2026-12-27") return false; return weekday(ds)===0 || !!CLOSED_DAYS[ds]; }
   // dia que já passou não tem mais horário (nem no calendário, nem no painel);
   // a agenda começa em 11/12/2026
   function todayStr(){ var n=new Date(); return dateStr(n.getFullYear(),n.getMonth()+1,n.getDate()); }
@@ -625,6 +643,14 @@
     var d = dayNum(ds);
     if(isPastDay(ds)) return []; // dia que já passou não tem mais horário
     if(isClosed(ds)) return []; // domingo e dias fechados
+    var ch=DB.customHours && DB.customHours[ds];
+    if(ch && ch.open && ch.close){
+      var o=ch.open.split(":"), c=ch.close.split(":");
+      var list=rangeSlots(+o[0],+o[1],+c[0],+c[1]);
+      var out=[];
+      for(var i=0;i<list.length;i++){ if(list[i]==="12:30"||list[i]==="13:00") continue; if(list[i]==="13:30" && list.indexOf("12:00")>=0) out.push("ALMOCO"); out.push(list[i]); }
+      return out;
+    }
     if(isDecDay(ds,22)) return ["06:00","07:00","08:00","09:00","10:00","11:00","ALMOCO","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00","23:00","00:00"];
     if(isDecDay(ds,23) || isDecDay(ds,30)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
     if(isDecDay(ds,24) || isDecDay(ds,31)) return ["07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","ALMOCO","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"];
@@ -753,6 +779,9 @@
       waitlist: Array.isArray(data.waitlist)?data.waitlist:[],
       reviews: Array.isArray(data.reviews)?data.reviews:[],
       openDays: Array.isArray(data.openDays)?data.openDays:[],
+      closedExtra: Array.isArray(data.closedExtra)?data.closedExtra:[],
+      customHours: (data.customHours&&typeof data.customHours==="object")?data.customHours:{},
+      notice: (data.notice&&typeof data.notice==="object")?data.notice:null,
       version: typeof data.version==="number"?data.version:1
     };
   }
@@ -774,10 +803,10 @@
       .then(normalize);
   }
   function saveDB(db){
-    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],version:(db.version||1)+1,compact:packBookings(db.bookings)};
+    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,version:(db.version||1)+1,compact:packBookings(db.bookings)};
     return fetchTimeout(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},60000)
       .then(function(r){ if(!r.ok) throw new Error("PUT "+r.status);
-        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],version:payload.version}; });
+        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,version:payload.version}; });
   }
   // lê fresco, aplica a mudança, salva a lista completa
   // (tempo maior aqui: o banco gratuito às vezes demora dezenas de segundos e
@@ -1378,9 +1407,20 @@
           if(slotDateTime(panelDate,t).getTime()<=Date.now()) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Encerrado</span></button>';
           return '<button type="button" class="slot free" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Livre</span></button>';
         }).join("")
-        +"</div>";
+        +"</div>"
+        +'<h3 style="margin-top:16px">Horário desse dia</h3>'
+        +'<p class="day-sub">Quer abrir mais cedo ou fechar mais tarde só nesse dia? Escolhe aqui:</p>'
+        +'<div class="reserve-row"><label>Abre <select id="customOpen">'+hourOptions((DB.customHours&&DB.customHours[panelDate]||{}).open||"08:30")+'</select></label>'
+        +'<label>Fecha <select id="customClose">'+hourOptions((DB.customHours&&DB.customHours[panelDate]||{}).close||"20:00")+'</select></label></div>'
+        +'<div class="reserve-row" style="margin-top:8px"><button type="button" class="big-btn" data-customhours="1">Salvar horário desse dia</button>'
+        +((DB.customHours&&DB.customHours[panelDate])?'<button type="button" class="big-btn" data-customhours="0">Voltar ao horário normal</button>':"")
+        +'</div>'
+        +'<button type="button" class="big-btn" style="margin-top:12px" data-closeday="1">🔒 Fechar esse dia</button>'
+        +'<p class="day-sub" style="margin-top:8px">Fecha o dia inteiro pros clientes. Cliente já marcado continua marcado.</p>';
     }
     $("panelBlock").innerHTML=blockHtml;
+    var nn=$("noticeNow");
+    if(nn) nn.textContent=(DB.notice&&DB.notice.text&&DB.notice.date===todayStr())?("Recado de hoje no site: "+DB.notice.text):"Nenhum recado publicado hoje.";
 
     // lista de espera
     var wl=DB.waitlist.slice().sort(function(a,b){
@@ -1534,12 +1574,45 @@
         opening?"Sim, abrir":"Sim, fechar","Voltar","primary",function(){
       panelAction(function(fresh){
         fresh.openDays=fresh.openDays||[];
-        if(opening){ if(fresh.openDays.indexOf(panelDate)<0) fresh.openDays.push(panelDate); }
+        if(opening){ if(fresh.openDays.indexOf(panelDate)<0) fresh.openDays.push(panelDate); fresh.closedExtra=(fresh.closedExtra||[]).filter(function(x){return x!==panelDate;}); }
         else fresh.openDays=fresh.openDays.filter(function(x){return x!==panelDate;});
         return null;
       }, opening?"Dia aberto 🔓 Horários que já passaram ficam Encerrado.":"Dia fechado de novo 🔒");
       });
     });
+
+    on("[data-closeday]",function(){
+      confirmarNaPagina("Fechar "+fmtDate(panelDate)+" o dia inteiro? Cliente já marcado continua marcado.","Sim, fechar","Voltar","primary",function(){
+        panelAction(function(fresh){
+          fresh.closedExtra=fresh.closedExtra||[];
+          if(fresh.closedExtra.indexOf(panelDate)<0) fresh.closedExtra.push(panelDate);
+          fresh.openDays=(fresh.openDays||[]).filter(function(x){return x!==panelDate;});
+          return null;
+        },"Dia fechado 🔒");
+      });
+    });
+    on("[data-customhours]",function(){
+      var save=this.getAttribute("data-customhours")==="1";
+      var o=$("customOpen")?$("customOpen").value:"", c=$("customClose")?$("customClose").value:"";
+      if(save && o>=c){ toast("O horário de fechar tem que ser depois do de abrir."); return; }
+      panelAction(function(fresh){
+        fresh.customHours=fresh.customHours||{};
+        if(save) fresh.customHours[panelDate]={open:o,close:c};
+        else delete fresh.customHours[panelDate];
+        return null;
+      }, save?("Horário desse dia: "+o+" às "+c+" ✓"):"Voltou ao horário normal ✓");
+    });
+    var nb=$("noticeBtn");
+    if(nb && !nb._bound){ nb._bound=true;
+      nb.addEventListener("click",function(){
+        var txt=($("noticeInput").value||"").trim();
+        if(!txt){ toast("Escreve o recado primeiro."); return; }
+        panelAction(function(fresh){ fresh.notice={text:txt,date:todayStr()}; return null; },"Recado publicado 📢 Some sozinho amanhã.");
+      });
+      $("noticeDel").addEventListener("click",function(){
+        panelAction(function(fresh){ fresh.notice=null; return null; },"Recado apagado ✓");
+      });
+    }
     on("[data-waitremove]",function(){
       var w=wl[parseInt(this.getAttribute("data-waitremove"),10)];
       if(!w) return;
@@ -1932,7 +2005,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797390558";
+  var MINHA_VERSAO="1797390837";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
