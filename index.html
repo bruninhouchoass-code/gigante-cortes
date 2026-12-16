@@ -1440,7 +1440,7 @@
   var reviewStarsSel=5;
   function starsTxt(n){ var s=""; for(var i=0;i<5;i++) s+= i<n?"⭐":"☆"; return s; }
   function renderReviews(){
-    var approved=(DB.reviews||[]).filter(function(r){return r.approved;}).slice(-3).reverse();
+    var approved=(DB.reviews||[]).filter(function(r){return r.approved;}).slice(-5).reverse();
     $("reviewsList").innerHTML = approved.length
       ? approved.map(function(r){
           return '<div class="booking"><div class="meta"><span style="font-size:17px">'+starsTxt(r.stars)+'</span><br>“'+esc(r.text)+'”<br><b style="color:var(--text)">— '+esc(r.name)+'</b></div></div>';
@@ -1733,7 +1733,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797382207";
+  var MINHA_VERSAO="1797382398";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
