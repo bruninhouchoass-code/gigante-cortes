@@ -1483,7 +1483,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     var pl=$("priceList");
     if(pl && document.activeElement && !pl.contains(document.activeElement)){
       pl.innerHTML=SERVICES.map(function(s,i){
-        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center;flex-wrap:nowrap;gap:8px"><div style="flex:1;min-width:110px;display:flex;flex-direction:column;gap:4px"><textarea data-name-idx="'+i+'" rows="'+Math.max(2,Math.ceil(s.name.length/22))+'" oninput="this.rows=Math.max(2,Math.ceil(this.value.length/22))" style="flex:1;min-width:110px;padding:10px 12px;font-size:15px;line-height:1.25;resize:none;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff">'+esc(s.name)+'</textarea><input data-note-idx="'+i+'" value="'+esc(s.note||"")+'" placeholder="apagadinho embaixo (opcional)" style="padding:7px 10px;font-size:13px;border-radius:9px;border:1px dashed #4a3d14;background:transparent;color:#b8ab84"></div><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:72px;padding:13px 10px;font-size:16px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;text-align:center"></label><button type="button" data-del-svc="'+i+'" title="Apagar serviço" style="width:52px;min-width:52px;flex:0 0 52px;padding:10px 0;background:transparent;border:1px solid #6b5716;color:#fff;border-radius:10px">🗑️</button></div>';
+        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center;flex-wrap:nowrap;gap:8px"><div style="flex:1;min-width:110px;display:flex;flex-direction:column;gap:4px"><textarea data-name-idx="'+i+'" rows="'+Math.max(2,Math.ceil(s.name.length/22))+'" oninput="this.rows=Math.max(2,Math.ceil(this.value.length/22))" style="flex:1;min-width:110px;padding:10px 12px;font-size:15px;line-height:1.25;resize:none;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff">'+esc(s.name)+'</textarea><input data-note-idx="'+i+'" value="'+esc(s.note||"")+'" placeholder="Texto pequeno embaixo do nome (opcional)" style="padding:7px 10px;font-size:13px;border-radius:9px;border:1px dashed #4a3d14;background:transparent;color:#b8ab84"></div><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:72px;padding:13px 10px;font-size:16px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;text-align:center"></label><button type="button" data-del-svc="'+i+'" title="Apagar serviço" style="width:52px;min-width:52px;flex:0 0 52px;padding:10px 0;background:transparent;border:1px solid #6b5716;color:#fff;border-radius:10px">🗑️</button></div>';
       }).join("");
     }
     var nn=$("noticeNow");
@@ -2158,7 +2158,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797398594";
+  var MINHA_VERSAO="1797398620";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
