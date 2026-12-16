@@ -819,14 +819,14 @@
       var cls="day", sub="", tag="";
       var isPast = isPastDay(ds);
       var dayBlocked = !isPast && isDayBlocked(ds);
-      if(isPast){ cls+=" past"; sub="Passou"; }
+      if(isPast){ cls+=" past"; sub="Encerrado"; }
       else if(isClosed(ds) || dayBlocked){ cls+=" closed"; sub="Fechado"; }
       else{
         // dias e contagem vêm da tabela fixa: aparecem na hora,
         // mesmo se o banco externo demorar ou falhar
         var free=freeCount(ds);
         var allPassed = ds===todayStr() && slotsFor(ds).filter(function(t){ return t!=="ALMOCO"; }).every(function(t){ return slotDateTime(ds,t).getTime()<=Date.now(); });
-        if(allPassed){ cls+=" past"; sub="Passou"; }
+        if(allPassed){ cls+=" past"; sub="Encerrado"; }
         else if(free===0) sub='<span class="s full">Lotado</span>';
         else sub='<span class="s free">'+free+(free===1?" livre":" livres")+"</span>";
         if(isDecDay(ds,22)) tag='<span class="tag">Quím.</span>';
@@ -899,7 +899,7 @@
         return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Indisponível</span></button>';
       }
       if(selectedDate===todayStr() && slotDateTime(selectedDate,t).getTime()<=Date.now()){
-        return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Passou</span></button>';
+        return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Encerrado</span></button>';
       }
       return '<button type="button" class="slot free'+(selectedTime===t?" sel":"")+'" data-time="'+t+'" aria-pressed="'+(selectedTime===t)+'"><span class="t">'+t+'</span><span class="st">'+(selectedTime===t?"Escolhido":"Livre")+"</span></button>";
     }).join("");
@@ -1267,7 +1267,7 @@
           var bk=DB.bookings.filter(function(b){return b.date===panelDate&&b.time===t&&b.status!=="cancelado";})[0];
           if(bk) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Cliente</span></button>';
           if(isBlocked(panelDate,t)) return '<button type="button" class="slot taken" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Bloqueado</span></button>';
-          if(slotDateTime(panelDate,t).getTime()<=Date.now()) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Passou</span></button>';
+          if(slotDateTime(panelDate,t).getTime()<=Date.now()) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Encerrado</span></button>';
           return '<button type="button" class="slot free" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Livre</span></button>';
         }).join("")
         +"</div>";
@@ -1761,7 +1761,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797383463";
+  var MINHA_VERSAO="1797383880";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
