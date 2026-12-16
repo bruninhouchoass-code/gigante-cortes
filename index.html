@@ -555,7 +555,9 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <div id="secPrecosBody" class="sec-body hidden-sec">
       <p class="day-sub"><b>1.</b> Toca no nome ou no preço do serviço e muda.<br><b>2.</b> Toca em <b>💾 Salvar serviços e preços</b> e o site já mostra do jeito novo.<br>Pra criar serviço novo, escreve o nome e o preço aqui embaixo e toca em <b>➕ Criar serviço</b>. Pra apagar um serviço, toca no 🗑️ dele. Quem já tinha marcado continua como estava.</p>
       <div id="priceList"></div>
-      <div class="reserve-row" style="margin-top:12px;align-items:center"><input id="newSvcName" placeholder="Nome do serviço novo. Ex.: Degradê" style="flex:1"><label>R$ <input type="number" id="newSvcPrice" min="0" step="1" inputmode="numeric" placeholder="30" style="width:80px"></label><button type="button" id="svcAdd">➕ Criar serviço</button></div>
+      <p class="day-sub" style="margin-top:16px"><b>Criar serviço novo:</b></p>
+      <input id="newSvcName" placeholder="Nome do serviço novo. Ex.: Degradê" style="width:100%;padding:16px 14px;font-size:17px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;margin-bottom:10px">
+      <div class="reserve-row" style="align-items:center;flex-wrap:nowrap;gap:8px"><label style="flex:0 0 auto">R$ <input type="number" id="newSvcPrice" min="0" step="1" inputmode="numeric" placeholder="30" style="width:90px;padding:14px 10px;font-size:17px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;text-align:center"></label><button type="button" id="svcAdd" style="flex:1;min-width:0">➕ Criar serviço</button></div>
       <button type="button" class="big-btn" id="priceSave" style="margin-top:10px">💾 Salvar serviços e preços</button>
       </div>
 
@@ -1481,7 +1483,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     var pl=$("priceList");
     if(pl && document.activeElement && !pl.contains(document.activeElement)){
       pl.innerHTML=SERVICES.map(function(s,i){
-        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center;flex-wrap:nowrap;gap:8px"><input data-name-idx="'+i+'" value="'+esc(s.name)+'" style="flex:1;min-width:110px;padding:13px 12px;font-size:16px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff"><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:72px;padding:13px 10px;font-size:16px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;text-align:center"></label><button type="button" data-del-svc="'+i+'" title="Apagar serviço" style="width:52px;min-width:52px;flex:0 0 52px;padding:10px 0;background:transparent;border:1px solid #6b5716;color:#fff;border-radius:10px">🗑️</button></div>';
+        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center;flex-wrap:nowrap;gap:8px"><textarea data-name-idx="'+i+'" rows="2" style="flex:1;min-width:110px;padding:10px 12px;font-size:15px;line-height:1.25;resize:none;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff">'+esc(s.name)+'</textarea><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:72px;padding:13px 10px;font-size:16px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;text-align:center"></label><button type="button" data-del-svc="'+i+'" title="Apagar serviço" style="width:52px;min-width:52px;flex:0 0 52px;padding:10px 0;background:transparent;border:1px solid #6b5716;color:#fff;border-radius:10px">🗑️</button></div>';
       }).join("");
     }
     var nn=$("noticeNow");
@@ -2154,7 +2156,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797397427";
+  var MINHA_VERSAO="1797397536";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
