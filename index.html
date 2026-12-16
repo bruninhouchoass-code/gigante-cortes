@@ -443,6 +443,8 @@
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="stats" id="statsResumo" style="margin-top:12px"></div>
 
+      <h3 id="pendTitle">⏳ Aguardando confirmação</h3>
+      <div id="panelPending"></div>
       <h3 id="bookingsTitle">Agendamentos do dia</h3>
       <div id="panelBookings"></div>
 
@@ -1198,6 +1200,22 @@
       '<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Essa semana: '+weekList.length+" cliente"+(weekList.length===1?"":"s")+" · "+money(sumPrice(weekList))+'</div></div>'
       +'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Esse mês: '+monthList.length+" cliente"+(monthList.length===1?"":"s")+" · "+money(sumPrice(monthList))+'</div></div>';
 
+    // aguardando confirmacao (todos os dias, sem clicar dia por dia)
+    var pend=DB.bookings.filter(function(b){ return b.status!=="cancelado" && b.status!=="confirmado" && slotDateTime(b.date,b.time)>=new Date(); })
+      .sort(function(a,b){ return slotDateTime(a.date,a.time)-slotDateTime(b.date,b.time); });
+    $("pendTitle").textContent="⏳ Aguardando confirmação ("+pend.length+")";
+    $("panelPending").innerHTML = pend.length
+      ? pend.map(function(b){
+          return '<div class="booking"><div class="top"><span class="time">'+esc(b.time)+'</span>'
+            +'<span class="who">'+esc(b.name||"Sem nome")+'</span>'
+            +'<span class="badge pend">'+esc(fmtDateShort(b.date))+"</span></div>"
+            +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
+            +(Number(b.price)>0?" · "+money(b.price):"")
+            +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
+            +'<div class="actions"><button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button></div></div>';
+        }).join("")
+      : '<p class="empty">Nada aguardando confirmação. Tudo confirmado ✓</p>';
+
     // agendamentos / lembretes do dia
     $("bookingsTitle").textContent="Agendamentos e lembretes — "+fmtDateShort(panelDate);
     var novos=newBookings();
@@ -1761,7 +1779,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797383880";
+  var MINHA_VERSAO="1797385559";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
