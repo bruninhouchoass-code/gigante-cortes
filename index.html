@@ -302,6 +302,10 @@
 .panel-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .panel-nav a{padding:9px 13px;border:1px solid var(--gold);border-radius:999px;color:var(--gold2,#e8c55a);text-decoration:none;font-size:14px;font-weight:600;background:rgba(201,162,39,.08)}
 .panel h3{margin-top:26px;padding-top:16px;border-top:1px solid rgba(201,162,39,.25);scroll-margin-top:16px}
+.panel h3.collapsible{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel h3 .arrow{color:var(--gold);font-size:18px;transition:transform .2s}
+.panel h3.closed-sec .arrow{transform:rotate(-90deg)}
+.sec-body.hidden-sec{display:none}
 </style>
 </head>
 <body>
@@ -477,10 +481,11 @@
 
       <h3 id="pendTitle">⏳ Aguardando confirmação</h3>
       <div id="panelPending"></div>
-      <h3 id="bookingsTitle">💈 Agendamentos do dia</h3>
-      <div id="panelBookings"></div>
+      <h3 id="bookingsTitle" class="collapsible" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
+      <div id="secBookingsBody" class="sec-body"><div id="panelBookings"></div></div>
 
-      <h3 id="secReservar">✏️ Reservar horário manualmente</h3>
+      <h3 id="secReservar" class="collapsible closed-sec" data-sec="secReservarBody">✏️ Reservar horário manualmente <span class="arrow">▾</span></h3>
+      <div id="secReservarBody" class="sec-body hidden-sec">
       <p class="day-sub">Coloque o nome da pessoa aqui. Para os clientes continua aparecendo só “Reservado”, sem nome — o nome, o telefone e o serviço ficam só neste painel.</p>
       <div class="reserve-form">
         <div class="full">
@@ -514,7 +519,9 @@
       </div>
       <div id="panelReserved" style="margin-top:12px"></div>
 
-      <h3 id="secRecado">📢 Recado pros clientes</h3>
+      </div>
+      <h3 id="secRecado" class="collapsible closed-sec" data-sec="secRecadoBody">📢 Recado pros clientes <span class="arrow">▾</span></h3>
+      <div id="secRecadoBody" class="sec-body hidden-sec">
       <p class="day-sub">Escreve o aviso do jeito que o cliente vai ler, por exemplo "Hoje só atendo até 18h". Toca em Publicar recado e ele aparece no topo do site na hora, só hoje. Amanhã some sozinho. Pra tirar antes, toca em Apagar recado.</p>
       <div class="full">
         <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h">
@@ -525,19 +532,26 @@
         <p class="day-sub" id="noticeNow" style="margin-top:8px"></p>
       </div>
 
-      <h3 id="secBloquear">🚫 Bloquear, fechar ou abrir dia</h3>
+      </div>
+      <h3 id="secBloquear" class="collapsible closed-sec" data-sec="secBloquearBody">🚫 Bloquear, fechar ou abrir dia <span class="arrow">▾</span></h3>
+      <div id="secBloquearBody" class="sec-body hidden-sec">
       <p class="day-sub">Escolhe o dia aqui embaixo. Nesse dia tu pode: bloquear um horário só (toca nele), bloquear o dia todo, fechar o dia, abrir um dia que estava fechado e mudar que horas abre e fecha. Cliente não consegue marcar no que estiver bloqueado ou fechado.</p>
       <div class="date-row" style="margin-bottom:12px">
         <select id="blockDate" aria-label="Dia para bloquear"></select>
       </div>
       <div id="panelBlock"></div>
 
-      <h3 id="secEspera">🕐 Lista de espera</h3>
+      </div>
+      <h3 id="secEspera" class="collapsible closed-sec" data-sec="secEsperaBody">🕐 Lista de espera <span class="arrow">▾</span></h3>
+      <div id="secEsperaBody" class="sec-body hidden-sec">
       <div id="panelWaitlist"></div>
 
-      <h3 id="secAval">⭐ Avaliações pra aprovar</h3>
+      </div>
+      <h3 id="secAval" class="collapsible closed-sec" data-sec="secAvalBody">⭐ Avaliações pra aprovar <span class="arrow">▾</span></h3>
+      <div id="secAvalBody" class="sec-body hidden-sec">
       <div id="panelReviews"></div>
-    </div>
+</div>
+          </div>
   </section>
 
   <footer>
@@ -1344,7 +1358,7 @@
       : '<p class="empty">Aqui aparecem os clientes que marcaram e ainda estão esperando tu confirmar. É só tocar em ✓ Confirmar. Por enquanto não tem ninguém esperando — tudo confirmado ✓</p>';
 
     // agendamentos / lembretes do dia
-    $("bookingsTitle").textContent="Agendamentos e lembretes — "+fmtDateShort(panelDate);
+    $("bookingsTitle").innerHTML="💈 Agendamentos e lembretes — "+fmtDateShort(panelDate)+' <span class="arrow">▾</span>';
     var novos=newBookings();
     var novoIds={}; novos.forEach(function(b){ novoIds[b.id]=true; });
     var novosHtml = novos.length
@@ -1766,6 +1780,20 @@
     if(n && n.text && n.date===todayStr()){ el.textContent="📢 Recado do barbeiro: "+n.text; el.classList.add("show"); }
     else { el.textContent=""; el.classList.remove("show"); }
   }
+  document.addEventListener("click",function(ev){
+    var nav=ev.target.closest?ev.target.closest(".panel-nav a"):null;
+    if(nav){
+      var target=$(nav.getAttribute("href").slice(1));
+      if(target && target.classList.contains("collapsible")){
+        var b=$(target.getAttribute("data-sec"));
+        if(b){ b.classList.remove("hidden-sec"); target.classList.remove("closed-sec"); }
+      }
+    }
+    var t=ev.target.closest?ev.target.closest("h3.collapsible"):null;
+    if(!t) return;
+    var body=$(t.getAttribute("data-sec"));
+    if(body){ body.classList.toggle("hidden-sec"); t.classList.toggle("closed-sec"); }
+  });
   function renderAll(){
     renderNotice();
     renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel(); renderNextSlot(); renderCountdown(); renderNatal(); renderReviews(); if(unlocked) renderPanelReviews();
@@ -2030,7 +2058,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797391578";
+  var MINHA_VERSAO="1797391652";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
