@@ -556,9 +556,10 @@
       </div>
       <h3 id="secPrecos" class="collapsible closed-sec" data-sec="secPrecosBody">💰 Preços dos serviços <span class="arrow">▾</span></h3>
       <div id="secPrecosBody" class="sec-body hidden-sec">
-      <p class="day-sub">Muda o preço de um serviço aqui e toca em Salvar preços. O site dos clientes já mostra o preço novo. Quem já tinha marcado continua com o preço antigo.</p>
+      <p class="day-sub">Aqui tu muda o <b>nome</b> e o <b>preço</b> de cada serviço, apaga serviço e cria serviço novo. Toca em Salvar e o site dos clientes já mostra do jeito novo. Quem já tinha marcado continua como estava.</p>
       <div id="priceList"></div>
-      <button type="button" class="big-btn" id="priceSave" style="margin-top:10px">Salvar preços</button>
+      <div class="reserve-row" style="margin-top:12px;align-items:center"><input id="newSvcName" placeholder="Nome do serviço novo. Ex.: Degradê" style="flex:1"><label>R$ <input type="number" id="newSvcPrice" min="0" step="1" inputmode="numeric" placeholder="30" style="width:80px"></label><button type="button" id="svcAdd">➕ Criar serviço</button></div>
+      <button type="button" class="big-btn" id="priceSave" style="margin-top:10px">💾 Salvar serviços e preços</button>
       </div>
 
       <h3 id="secEspera" class="collapsible closed-sec" data-sec="secEsperaBody">🕐 Lista de espera <span class="arrow">▾</span></h3>
@@ -604,7 +605,7 @@
     {name:"Luzes", price:90, note:"Corte incluso", chem:true}
   ];
 
-  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], closedExtra:[], customHours:{}, notice:null, prices:{}, hideTaxa:false, version:1};
+  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], closedExtra:[], customHours:{}, notice:null, prices:{}, hideTaxa:false, services:null, version:1};
   var loaded = false, busy = false;
   var selectedServices = [], selectedTime = null, selectedPayment = null; // pode marcar mais de um serviço (ex.: corte + barba)
   function svcName(){ return selectedServices.map(function(i){return SERVICES[i].name;}).join(" + "); }
@@ -818,6 +819,7 @@
       notice: (data.notice&&typeof data.notice==="object")?data.notice:null,
       prices: (data.prices&&typeof data.prices==="object")?data.prices:{},
       hideTaxa: !!data.hideTaxa,
+      services: (Array.isArray(data.services)&&data.services.length)?data.services:null,
       version: typeof data.version==="number"?data.version:1
     };
   }
@@ -839,10 +841,10 @@
       .then(normalize);
   }
   function saveDB(db){
-    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,version:(db.version||1)+1,compact:packBookings(db.bookings)};
+    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,services:db.services||null,version:(db.version||1)+1,compact:packBookings(db.bookings)};
     return fetchTimeout(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},60000)
       .then(function(r){ if(!r.ok) throw new Error("PUT "+r.status);
-        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,version:payload.version}; });
+        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,services:db.services||null,version:payload.version}; });
   }
   // lê fresco, aplica a mudança, salva a lista completa
   // (tempo maior aqui: o banco gratuito às vezes demora dezenas de segundos e
@@ -1482,7 +1484,7 @@
     var pl=$("priceList");
     if(pl && document.activeElement && !pl.contains(document.activeElement)){
       pl.innerHTML=SERVICES.map(function(s,i){
-        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center"><span style="flex:1">'+esc(s.name)+'</span><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:90px"></label></div>';
+        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center"><input data-name-idx="'+i+'" value="'+esc(s.name)+'" style="flex:1;min-width:120px"><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:80px"></label><button type="button" data-del-svc="'+i+'" title="Apagar serviço">🗑️</button></div>';
       }).join("");
     }
     var nn=$("noticeNow");
@@ -1675,15 +1677,40 @@
     var ps=$("priceSave");
     if(ps && !ps._bound){ ps._bound=true;
       ps.addEventListener("click",function(){
-        var inputs=document.querySelectorAll("[data-price-idx]"), novos={};
+        var inputs=document.querySelectorAll("[data-price-idx]"), lista=[];
         for(var i=0;i<inputs.length;i++){
+          var idx=parseInt(inputs[i].getAttribute("data-price-idx"),10);
+          var nome=(document.querySelector('[data-name-idx="'+idx+'"]')||{}).value||"";
           var v=parseFloat(inputs[i].value);
+          if(!nome.trim()){ toast("Tem serviço sem nome. Põe o nome ou apaga ele."); return; }
           if(isNaN(v)||v<0){ toast("Confere os preços: tem valor inválido."); return; }
-          novos[SERVICES[parseInt(inputs[i].getAttribute("data-price-idx"),10)].name]=v;
+          var old=SERVICES[idx]||{};
+          lista.push({name:nome.trim(),price:v,note:old.note||"",chem:!!old.chem,badge:old.badge||""});
         }
-        panelAction(function(fresh){ fresh.prices=novos; return null; },"Preços salvos 💰 Site já mostra os novos.");
+        panelAction(function(fresh){ fresh.services=lista; fresh.prices={}; return null; },"Serviços salvos 💰 Site já mostra do jeito novo.");
       });
     }
+    var sa=$("svcAdd");
+    if(sa && !sa._bound){ sa._bound=true;
+      sa.addEventListener("click",function(){
+        var nome=($("newSvcName")||{}).value||"", v=parseFloat(($("newSvcPrice")||{}).value);
+        if(!nome.trim()){ toast("Põe o nome do serviço novo."); return; }
+        if(isNaN(v)||v<0){ toast("Põe o preço do serviço novo."); return; }
+        var lista=SERVICES.map(function(s){return {name:s.name,price:priceOf(s),note:s.note||"",chem:!!s.chem,badge:s.badge||""};});
+        lista.push({name:nome.trim(),price:v,note:"",chem:false,badge:""});
+        panelAction(function(fresh){ fresh.services=lista; fresh.prices={}; return null; },"Serviço criado ✂️ Já aparece no site.");
+      });
+    }
+    var dels=document.querySelectorAll("[data-del-svc]");
+    for(var di=0;di<dels.length;di++){ if(!dels[di]._bound){ dels[di]._bound=true;
+      dels[di].addEventListener("click",function(){
+        var idx=parseInt(this.getAttribute("data-del-svc"),10), nome=SERVICES[idx]?SERVICES[idx].name:"";
+        confirmarNaPagina("Apagar o serviço \u201C"+nome+"\u201D? Ele some do site. Quem já marcou continua marcado.","Sim, apagar","Voltar",function(){
+          var lista=SERVICES.filter(function(s,i){return i!==idx;}).map(function(s){return {name:s.name,price:priceOf(s),note:s.note||"",chem:!!s.chem,badge:s.badge||""};});
+          panelAction(function(fresh){ fresh.services=lista; fresh.prices={}; return null; },"Serviço apagado ✓");
+        });
+      });
+    }}
     var tpl=document.querySelectorAll("[data-template]");
     for(var ti=0;ti<tpl.length;ti++){ if(!tpl[ti]._bound){ tpl[ti]._bound=true;
       tpl[ti].addEventListener("click",function(ev){ ev.preventDefault(); var inp=$("noticeInput"); if(inp){ inp.value=this.getAttribute("data-template"); inp.focus(); } });
@@ -1845,6 +1872,7 @@
   }
   function renderNotice(){
     var el=$("noticeBanner"); if(!el) return;
+    if(DB.services) SERVICES=DB.services;
     var tb=$("taxaBanner"); if(tb) tb.style.display=DB.hideTaxa?"none":"";
     var n=DB.notice;
     if(n && n.text && n.date<=todayStr() && todayStr()<=(n.until||n.date)){ el.textContent="📢 Recado do barbeiro: "+n.text; el.classList.add("show"); }
@@ -2129,7 +2157,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797395662";
+  var MINHA_VERSAO="1797395780";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
