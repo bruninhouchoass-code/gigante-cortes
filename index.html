@@ -593,7 +593,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
   var SERVICES = [
     {name:"Corte Navalhado + Barba", price:50, note:"", chem:false, badge:"MAIS PEDIDO"},
-    {name:"Corte Navalhado e Sobrancelha", price:35, note:"", chem:false, badge:"MAIS PEDIDO"},
+    {name:"Corte Navalhado", price:35, note:"com sobrancelha", chem:false, badge:"MAIS PEDIDO"},
     {name:"Corte Navalhado", price:30, note:"sem sobrancelha", chem:false, badge:"MAIS PEDIDO"},
     {name:"Corte simples (máquina inteira ou só na tesoura)", price:25, note:"", chem:false},
     {name:"Barba", price:20, note:"", chem:false},
@@ -1483,7 +1483,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     var pl=$("priceList");
     if(pl && document.activeElement && !pl.contains(document.activeElement)){
       pl.innerHTML=SERVICES.map(function(s,i){
-        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center;flex-wrap:nowrap;gap:8px"><textarea data-name-idx="'+i+'" rows="'+Math.max(2,Math.ceil(s.name.length/22))+'" oninput="this.rows=Math.max(2,Math.ceil(this.value.length/22))" style="flex:1;min-width:110px;padding:10px 12px;font-size:15px;line-height:1.25;resize:none;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff">'+esc(s.name)+'</textarea><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:72px;padding:13px 10px;font-size:16px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;text-align:center"></label><button type="button" data-del-svc="'+i+'" title="Apagar serviço" style="width:52px;min-width:52px;flex:0 0 52px;padding:10px 0;background:transparent;border:1px solid #6b5716;color:#fff;border-radius:10px">🗑️</button></div>';
+        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center;flex-wrap:nowrap;gap:8px"><div style="flex:1;min-width:110px;display:flex;flex-direction:column;gap:4px"><textarea data-name-idx="'+i+'" rows="'+Math.max(2,Math.ceil(s.name.length/22))+'" oninput="this.rows=Math.max(2,Math.ceil(this.value.length/22))" style="flex:1;min-width:110px;padding:10px 12px;font-size:15px;line-height:1.25;resize:none;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff">'+esc(s.name)+'</textarea><input data-note-idx="'+i+'" value="'+esc(s.note||"")+'" placeholder="apagadinho embaixo (opcional)" style="padding:7px 10px;font-size:13px;border-radius:9px;border:1px dashed #4a3d14;background:transparent;color:#b8ab84"></div><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:72px;padding:13px 10px;font-size:16px;border-radius:12px;border:1px solid #6b5716;background:#14120d;color:#fff;text-align:center"></label><button type="button" data-del-svc="'+i+'" title="Apagar serviço" style="width:52px;min-width:52px;flex:0 0 52px;padding:10px 0;background:transparent;border:1px solid #6b5716;color:#fff;border-radius:10px">🗑️</button></div>';
       }).join("");
     }
     var nn=$("noticeNow");
@@ -1684,7 +1684,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           if(!nome.trim()){ toast("Tem serviço sem nome. Põe o nome ou apaga ele."); return; }
           if(isNaN(v)||v<0){ toast("Confere os preços: tem valor inválido."); return; }
           var old=SERVICES[idx]||{};
-          lista.push({name:nome.trim(),price:v,note:old.note||"",chem:!!old.chem,badge:old.badge||""});
+          lista.push({name:nome.trim(),price:v,note:((document.querySelector('[data-note-idx="'+idx+'"]')||{}).value||"").trim(),chem:!!old.chem,badge:old.badge||""});
         }
         panelAction(function(fresh){ fresh.services=lista; fresh.prices={}; return null; },"Serviços salvos 💰 Site já mostra do jeito novo.");
       });
@@ -2158,7 +2158,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797398191";
+  var MINHA_VERSAO="1797398594";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
