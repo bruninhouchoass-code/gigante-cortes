@@ -491,7 +491,7 @@
         <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h" style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;border-radius:14px;border:1px solid #6b5716;background:#1c1a14;color:#fff">
         <p class="day-sub" style="margin:10px 0 6px"><b>2.</b> Fica no site até quando?</p>
         <div class="date-row" style="margin-bottom:10px"><select id="noticeUntil" aria-label="Recado fica até">
-          <option value="0">Só hoje</option><option value="1">Até amanhã</option><option value="7">A semana toda</option><option value="sempre">Pra sempre (até tu apagar)</option>
+          <option value="0">Só hoje</option><option value="1">Até amanhã</option><option value="7">A semana toda</option><option value="sempre">Pra sempre, até tu apagar quando quiser</option>
         </select></div>
         <div class="reserve-row" style="margin-top:8px">
           <p class="day-sub" style="margin:10px 0 6px"><b>3.</b> Toca em Publicar e ele aparece no topo do site na hora:</p><button type="button" id="noticeBtn">📢 Publicar recado</button>
@@ -2123,7 +2123,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797395125";
+  var MINHA_VERSAO="1797395185";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
