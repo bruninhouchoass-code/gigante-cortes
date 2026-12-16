@@ -1873,7 +1873,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   }
   function renderNotice(){
     var el=$("noticeBanner"); if(!el) return;
-    if(DB.services) SERVICES=DB.services;
+    if(DB.services) SERVICES=DB.services.slice().sort(function(a,b){ if(!!a.chem!==!!b.chem) return a.chem?1:-1; return (b.price||0)-(a.price||0); });
     var tb=$("taxaBanner"); if(tb) tb.style.display=DB.hideTaxa?"none":"";
     var n=DB.notice;
     if(n && n.text && n.date<=todayStr() && todayStr()<=(n.until||n.date)){ el.textContent="📢 Recado do barbeiro: "+n.text; el.classList.add("show"); }
@@ -2158,7 +2158,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797398115";
+  var MINHA_VERSAO="1797398191";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
