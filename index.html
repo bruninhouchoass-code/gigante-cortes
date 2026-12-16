@@ -1747,7 +1747,14 @@
       var pz=$("pisca"); if(pz) pz.style.display="none";
     }
   }
+  function renderNotice(){
+    var el=$("noticeBanner"); if(!el) return;
+    var n=DB.notice;
+    if(n && n.text && n.date===todayStr()){ el.textContent="📢 Recado do barbeiro: "+n.text; el.classList.add("show"); }
+    else { el.textContent=""; el.classList.remove("show"); }
+  }
   function renderAll(){
+    renderNotice();
     renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel(); renderNextSlot(); renderCountdown(); renderNatal(); renderReviews(); if(unlocked) renderPanelReviews();
   }
   function load(showOk,attempt){
@@ -2010,7 +2017,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797391307";
+  var MINHA_VERSAO="1797391467";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
