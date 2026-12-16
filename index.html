@@ -34,7 +34,7 @@
   button,input,select{font:inherit}
   button{cursor:pointer}
   a{color:inherit}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+  .wrap{max-width:1120px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 48px}
 
   /* ---------- topo ---------- */
   header{text-align:center;padding:30px 0 8px}
@@ -1758,7 +1758,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797382723";
+  var MINHA_VERSAO="1797382793";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
