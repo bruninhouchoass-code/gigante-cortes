@@ -296,6 +296,7 @@
     </div>
     <div class="banner" id="banner" role="alert"></div>
         <div class="banner show info">⚠️ Recado do barbeiro: no fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.</div>
+        <div class="banner show info" id="countdownBanner" style="display:none"></div>
   </header>
 
   <main class="grid">
@@ -1058,8 +1059,27 @@
         +'<span class="who">'+esc(fmtDate(b.date))+'</span></div>'
         +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
         +(b.payment?" · Pagamento: <b style=\"color:var(--text)\">"+esc(b.payment)+"</b>":"")+"</div>"
-        +'<div class="actions"><button type="button" class="act cancel" data-mycancel="'+esc(b.id)+'" data-myinfo="'+esc(fmtDate(b.date))+" às "+esc(b.time)+" · "+esc(b.service||"")+'">Cancelar</button></div></div>';
+        +'<div class="actions"><button type="button" class="act confirm" data-rebook="'+esc(b.id)+'">🔁 Marcar de novo</button>'
+        +'<button type="button" class="act cancel" data-mycancel="'+esc(b.id)+'" data-myinfo="'+esc(fmtDate(b.date))+" às "+esc(b.time)+" · "+esc(b.service||"")+'">Cancelar</button></div></div>';
     }).join("");
+
+    var rbtns=$("myBookings").querySelectorAll("[data-rebook]");
+    for(var r=0;r<rbtns.length;r++){
+      rbtns[r].addEventListener("click",function(){
+        var id=this.getAttribute("data-rebook");
+        var b=DB.bookings.filter(function(x){return x.id===id;})[0];
+        if(!b) return;
+        var names=String(b.service||"").split(" + ");
+        selectedServices=[];
+        SERVICES.forEach(function(s,i){ if(names.indexOf(s.name)>=0) selectedServices.push(i); });
+        if(b.name) $("nameInput").value=b.name;
+        if(b.phone) $("phoneInput").value=b.phone;
+        selectedTime=null;
+        renderServices(); renderCalendar(); renderTimes(); renderSummary();
+        document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
+        toast("Serviço já escolhido ✓ Agora toca no dia e no horário.");
+      });
+    }
     var btns=$("myBookings").querySelectorAll("[data-mycancel]");
     for(var i=0;i<btns.length;i++){
       btns[i].addEventListener("click",function(){
@@ -1378,8 +1398,25 @@
   }
 
   /* ---------- carregar / atualizar ---------- */
+
+  function renderCountdown(){
+    var el=$("countdownBanner"); if(!el) return;
+    var today=todayStr();
+    if(today>"2026-12-24"){ el.style.display="none"; return; }
+    var natal=new Date("2026-12-25T00:00:00"), nowD=new Date();
+    var dias=Math.ceil((natal-nowD)/86400000);
+    var livres=0, d=new Date(today+"T12:00:00");
+    while(true){
+      var ds=dateStr(d.getFullYear(),d.getMonth()+1,d.getDate());
+      if(ds>"2026-12-24") break;
+      if(!isClosed(ds) && !isPastDay(ds)) livres+=freeCount(ds);
+      d.setDate(d.getDate()+1);
+    }
+    el.style.display="";
+    el.innerHTML="🎄 <b>Faltam "+dias+(dias===1?" dia":" dias")+" pro Natal!</b> Restam <b>"+livres+" horários</b> até a véspera — garante o teu antes que lote ✂️";
+  }
   function renderAll(){
-    renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel();
+    renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel(); renderCountdown();
   }
   function load(showOk,attempt){
     attempt=attempt||1;
@@ -1612,7 +1649,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797381858";
+  var MINHA_VERSAO="1797381986";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
