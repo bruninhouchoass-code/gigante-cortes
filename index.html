@@ -1484,11 +1484,21 @@
     }
     return Promise.resolve("");
   }
+  try{
+    if(localStorage.getItem("gc-painel-aberto")==="1" && /[?&]painel=1/.test(location.search)){
+      unlocked=true;
+      $("lockBox").style.display="none";
+      $("panel").style.display="";
+      panelDate=selectedDate;
+      load(false).then(renderPanel);
+    }
+  }catch(e){}
   $("lockForm").addEventListener("submit",function(ev){
     ev.preventDefault();
     sha256Hex($("passInput").value).then(function(hash){
     if(hash===PANEL_HASH){
       unlocked=true;
+      try{ localStorage.setItem("gc-painel-aberto","1"); }catch(e){}
       $("passInput").value="";
       $("lockError").className="form-error";
       $("lockBox").style.display="none";
@@ -1503,6 +1513,7 @@
   });
   $("lockBtn").addEventListener("click",function(){
     unlocked=false;
+    try{ localStorage.removeItem("gc-painel-aberto"); }catch(e){}
     $("panel").style.display="none";
     $("lockBox").style.display="";
     toast("Painel trancado 🔒");
@@ -1570,7 +1581,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797379913";
+  var MINHA_VERSAO="1797380664";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
