@@ -1552,5 +1552,22 @@
   },20000);
 })();
 </script>
+
+<script>
+/* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
+(function(){
+  var MINHA_VERSAO="1797379770";
+  try{
+    if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
+    fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
+      var m=t.match(/MINHA_VERSAO="(\d+)"/);
+      if(m && m[1]!==MINHA_VERSAO){
+        sessionStorage.setItem("gc-reloaded",m[1]);
+        var u=new URL(location.href); u.searchParams.set("v",m[1]); location.replace(u.toString());
+      }
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
