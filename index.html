@@ -317,7 +317,7 @@
         <div class="cal" id="calendar" style="margin-top:6px"></div>
         <p class="cal-note">
           <b>Do dia 20 ao 31</b>: das 06:00 até meia-noite · <b>Dias 17 e 21</b> fechados · <b>Dia 22</b> só para químicas (Nevou e Luzes) ·
-          <b>Dia 24</b> véspera de Natal com horário especial · <b>Dia 27</b> aberto (domingo) · Domingo fechado ·
+          <b>Dia 24</b> véspera de Natal com horário especial · <b>Dia 25</b> fechado (Natal) · <b>Dia 27</b> aberto (domingo) · Domingo fechado ·
           <b>Janeiro</b>: dia 1º fechado (feriado), resto horário normal, 08:30 às 20:00.
         </p>
       </section>
@@ -518,7 +518,7 @@
   // regras especiais só valem em dezembro/2026
   function isDecDay(ds,d){ return yearNum(ds)===2026 && monthNum(ds)===12 && dayNum(ds)===d; }
   // dias fechados além do domingo (o barbeiro avisou que não abre)
-  var CLOSED_DAYS={"2026-12-17":true,"2026-12-21":true,"2027-01-01":true};
+  var CLOSED_DAYS={"2026-12-17":true,"2026-12-21":true,"2026-12-25":true,"2027-01-01":true};
   function isClosed(ds){ if(ds==="2026-12-27") return false; return weekday(ds)===0 || !!CLOSED_DAYS[ds]; }
   // dia que já passou não tem mais horário (nem no calendário, nem no painel);
   // a agenda começa em 11/12/2026
@@ -1580,7 +1580,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797380787";
+  var MINHA_VERSAO="1797380843";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
