@@ -468,7 +468,7 @@
 
       <div class="next-client" id="nextClient"></div>
       <div class="panel-nav">
-        <a href="#secResumo">📋 Resumo</a><a href="#pendTitle">⏳ Confirmar</a><a href="#secReservar">✏️ Reservar</a><a href="#secRecado">📢 Recado</a><a href="#secBloquear">🚫 Dias e horários</a><a href="#secEspera">🕐 Espera</a><a href="#secAval">⭐ Avaliações</a>
+        <a href="#secResumo">📋 Resumo</a><a href="#pendTitle">⏳ Confirmar</a><a href="#secReservar">✏️ Reservar</a><a href="#secRecado">📢 Recado</a><a href="#secBloquear">🚫 Dias e horários</a><a href="#secPrecos">💰 Preços</a><a href="#secEspera">🕐 Espera</a><a href="#secAval">⭐ Avaliações</a>
       </div>
 
       <h3 id="secResumo">📋 Resumo do dia</h3>
@@ -542,6 +542,13 @@
       <div id="panelBlock"></div>
 
       </div>
+      <h3 id="secPrecos" class="collapsible closed-sec" data-sec="secPrecosBody">💰 Preços dos serviços <span class="arrow">▾</span></h3>
+      <div id="secPrecosBody" class="sec-body hidden-sec">
+      <p class="day-sub">Muda o preço de um serviço aqui e toca em Salvar preços. O site dos clientes já mostra o preço novo. Quem já tinha marcado continua com o preço antigo.</p>
+      <div id="priceList"></div>
+      <button type="button" class="big-btn" id="priceSave" style="margin-top:10px">Salvar preços</button>
+      </div>
+
       <h3 id="secEspera" class="collapsible closed-sec" data-sec="secEsperaBody">🕐 Lista de espera <span class="arrow">▾</span></h3>
       <div id="secEsperaBody" class="sec-body hidden-sec">
       <div id="panelWaitlist"></div>
@@ -585,11 +592,12 @@
     {name:"Luzes", price:90, note:"Corte incluso", chem:true}
   ];
 
-  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], closedExtra:[], customHours:{}, notice:null, version:1};
+  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], closedExtra:[], customHours:{}, notice:null, prices:{}, version:1};
   var loaded = false, busy = false;
   var selectedServices = [], selectedTime = null, selectedPayment = null; // pode marcar mais de um serviço (ex.: corte + barba)
   function svcName(){ return selectedServices.map(function(i){return SERVICES[i].name;}).join(" + "); }
-  function svcPrice(){ return selectedServices.reduce(function(s,i){return s+SERVICES[i].price;},0); }
+  function priceOf(s){ var v=DB.prices&&DB.prices[s.name]; return (typeof v==="number"&&v>=0)?v:s.price; }
+  function svcPrice(){ return selectedServices.reduce(function(s,i){return s+priceOf(SERVICES[i]);},0); }
   var mode = "booking"; // booking | waitlist
   var unlocked = false;
   var rescheduleId = null;
@@ -796,6 +804,7 @@
       closedExtra: Array.isArray(data.closedExtra)?data.closedExtra:[],
       customHours: (data.customHours&&typeof data.customHours==="object")?data.customHours:{},
       notice: (data.notice&&typeof data.notice==="object")?data.notice:null,
+      prices: (data.prices&&typeof data.prices==="object")?data.prices:{},
       version: typeof data.version==="number"?data.version:1
     };
   }
@@ -817,10 +826,10 @@
       .then(normalize);
   }
   function saveDB(db){
-    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,version:(db.version||1)+1,compact:packBookings(db.bookings)};
+    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},version:(db.version||1)+1,compact:packBookings(db.bookings)};
     return fetchTimeout(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},60000)
       .then(function(r){ if(!r.ok) throw new Error("PUT "+r.status);
-        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,version:payload.version}; });
+        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},version:payload.version}; });
   }
   // lê fresco, aplica a mudança, salva a lista completa
   // (tempo maior aqui: o banco gratuito às vezes demora dezenas de segundos e
@@ -861,7 +870,7 @@
         +(s.badge?'<span class="badge">'+esc(s.badge)+'</span>':"")
         +'<span class="name">'+(sel?"✓ ":"")+esc(s.name)+'</span>'
         +(s.note?'<span class="note">'+esc(s.note)+'</span>':"")
-        +'<span class="price">'+money(s.price)+'</span></button>';
+        +'<span class="price">'+money(priceOf(s))+'</span></button>';
     }).join("");
     var btns=$("services").querySelectorAll("[data-svc]");
     for(var i=0;i<btns.length;i++){
@@ -1449,6 +1458,14 @@
         +'<p class="day-sub" style="margin-top:8px">Fecha esse dia inteiro: nenhum cliente novo consegue marcar. Quem já tinha marcado continua marcado — se quiser desmarcar alguém, cancela no nome da pessoa e avisa ela.</p>';
     }
     $("panelBlock").innerHTML=blockHtml;
+    var rs=$("reserveService");
+    if(rs){ var cur=rs.value; rs.innerHTML='<option value="">Não informado</option>'+SERVICES.map(function(s,i){return '<option value="'+i+'">'+esc(s.name)+" · "+money(priceOf(s))+"</option>";}).join(""); rs.value=cur; }
+    var pl=$("priceList");
+    if(pl && document.activeElement && !pl.contains(document.activeElement)){
+      pl.innerHTML=SERVICES.map(function(s,i){
+        return '<div class="reserve-row" style="margin-bottom:8px;align-items:center"><span style="flex:1">'+esc(s.name)+'</span><label>R$ <input type="number" min="0" step="1" inputmode="numeric" data-price-idx="'+i+'" value="'+priceOf(s)+'" style="width:90px"></label></div>';
+      }).join("");
+    }
     var nn=$("noticeNow");
     if(nn) nn.textContent=(DB.notice&&DB.notice.text&&DB.notice.date===todayStr())?("Recado de hoje no site: "+DB.notice.text):"Nenhum recado publicado hoje.";
 
@@ -1474,7 +1491,7 @@
 
   function editFormHtml(b){
     var svcOpts='<option value="">Não informado</option>'+SERVICES.map(function(s,i){
-      return '<option value="'+i+'"'+(b.service===s.name?" selected":"")+">"+esc(s.name)+" — "+money(s.price)+"</option>";
+      return '<option value="'+i+'"'+(b.service===s.name?" selected":"")+">"+esc(s.name)+" — "+money(priceOf(s))+"</option>";
     }).join("");
     if(b.service && !SERVICES.some(function(s){return s.name===b.service;}))
       svcOpts+='<option value="keep" selected>'+esc(b.service)+" — "+money(b.price||0)+" (atual)</option>";
@@ -1534,7 +1551,7 @@
         if(!b) return "Esse agendamento não existe mais.";
         b.name=name; b.phone=phone; b.payment=pay;
         if(svcVal===""){ b.service=""; b.price=0; }
-        else if(svcVal!=="keep"){ var s=SERVICES[parseInt(svcVal,10)]; b.service=s.name; b.price=s.price; }
+        else if(svcVal!=="keep"){ var s=SERVICES[parseInt(svcVal,10)]; b.service=s.name; b.price=priceOf(s); }
         return null;
       },"Agendamento editado ✓",function(){ editingId=null; renderPanel(); });
     });
@@ -1634,6 +1651,18 @@
         return null;
       }, save?("Horário desse dia: "+o+" às "+c+" ✓"):"Voltou ao horário normal ✓");
     });
+    var ps=$("priceSave");
+    if(ps && !ps._bound){ ps._bound=true;
+      ps.addEventListener("click",function(){
+        var inputs=document.querySelectorAll("[data-price-idx]"), novos={};
+        for(var i=0;i<inputs.length;i++){
+          var v=parseFloat(inputs[i].value);
+          if(isNaN(v)||v<0){ toast("Confere os preços: tem valor inválido."); return; }
+          novos[SERVICES[parseInt(inputs[i].getAttribute("data-price-idx"),10)].name]=v;
+        }
+        panelAction(function(fresh){ fresh.prices=novos; return null; },"Preços salvos 💰 Site já mostra os novos.");
+      });
+    }
     var nb=$("noticeBtn");
     if(nb && !nb._bound){ nb._bound=true;
       nb.addEventListener("click",function(){
@@ -1904,7 +1933,7 @@
     var name=$("reserveName").value.trim();
     var phone=$("reservePhone").value.trim();
     var svcIdx=$("reserveService").value;
-    var svc=svcIdx===""?null:SERVICES[parseInt(svcIdx,10)];
+    var svc=svcIdx===""?null:SERVICES[parseInt(svcIdx,10)]; if(svc) svc={name:svc.name,price:priceOf(svc)};
     var payment=$("reservePayment").value;
     if(!time){ toast("Não tem horário livre nesse dia para reservar."); return; }
     if(slotDateTime(panelDate,time).getTime()<=Date.now()){ toast("Esse horário já passou. Escolhe outro."); renderPanel(); return; }
@@ -2058,7 +2087,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797391762";
+  var MINHA_VERSAO="1797391876";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
