@@ -622,6 +622,7 @@
     var d = dayNum(ds);
     if(isPastDay(ds)) return []; // dia que já passou não tem mais horário
     if(isClosed(ds)) return []; // domingo e dias fechados
+    if(isDecDay(ds,22)) return ["06:00","07:00","08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00","23:00"];
     if(isDecDay(ds,23) || isDecDay(ds,30)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
     if(isDecDay(ds,24) || isDecDay(ds,31)) return ["07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","ALMOCO","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"];
     if(ds>="2026-12-20" && ds<="2026-12-31" && !isDecDay(ds,24) && !isDecDay(ds,25)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
@@ -895,7 +896,7 @@
     else if(selectedDate==="2026-12-27") sub="Domingo aberto no fim de ano! Toca num horário livre para marcar.";
     else if(wd===0) sub="Domingo a barbearia fecha. Escolhe outro dia no calendário.";
     else if(isClosed(selectedDate) || isDayBlocked(selectedDate)) sub="Nesse dia a barbearia não abre. Escolhe outro dia no calendário.";
-    else if(isDecDay(selectedDate,22)) sub="Dia só para químicas: Nevou e Luzes. Toca num horário livre para marcar.";
+    else if(isDecDay(selectedDate,22)) sub="Dia só para químicas: Nevou e Luzes, de 1 em 1 hora. Toca num horário livre para marcar.";
     else if(isDecDay(selectedDate,23)) sub="Horário estendido até meia-noite. Toca num horário livre para marcar.";
     else if(isDecDay(selectedDate,24)) sub="Véspera de Natal, horário especial. Toca num horário livre para marcar.";
     else sub="Toca num horário livre para marcar. Os marcados aparecem como Reservado.";
@@ -1909,7 +1910,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797388492";
+  var MINHA_VERSAO="1797389015";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
