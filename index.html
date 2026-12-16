@@ -498,7 +498,7 @@
           <button type="button" id="noticeEdit">✏️ Editar recado atual</button>
           <button type="button" id="noticeDel">🗑️ Apagar recado</button>
         </div>
-        <p class="day-sub" id="noticeNow" style="margin-top:8px"></p>
+        <div id="noticeNow" style="margin-top:12px;padding:14px 16px;border:1px solid #6b5716;border-radius:14px;background:#1c1a14;line-height:1.5"></div>
         <h3 style="margin-top:16px">Recados que aparecem no topo do site</h3>
         <p class="day-sub" style="line-height:1.9">
         📢 <b>Teu recado</b> — o que tu publicar aqui aparece no topo do site. Pra mudar, toca em Editar; pra tirar, em Apagar.<br>
@@ -2123,7 +2123,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797394544";
+  var MINHA_VERSAO="1797395125";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
