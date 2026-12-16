@@ -1435,15 +1435,15 @@
       blockHtml=((DB.openDays&&DB.openDays.indexOf(panelDate)>=0)?'<button type="button" class="big-btn" data-openday="0">🔒 Fechar esse dia de novo</button><p class="day-sub" style="margin:8px 0">Esse dia foi aberto por ti no painel.</p>':"")
         +'<button type="button" class="big-btn" data-blockday="'+(dayBlocked?"0":"1")+'">'
         +(dayBlocked?"✅ Liberar esse dia":"🚫 Bloquear esse dia")+"</button>"
-        +'<p class="day-sub" style="margin:12px 0 8px">Ou toca num horário pra bloquear ou liberar só ele:</p>'
+        +'<p class="day-sub" style="margin:12px 0 8px">Ou toca num horário só: <b>Livre</b> toca e bloqueia · <b>Bloqueado</b> toca e libera de novo.</p>'
         +'<div class="times">'
         +slotsFor(panelDate).map(function(t){
           if(t==="ALMOCO") return '<button type="button" class="slot lunch" disabled><span class="t">—</span><span class="st">Almoço</span></button>';
           var bk=DB.bookings.filter(function(b){return b.date===panelDate&&b.time===t&&b.status!=="cancelado";})[0];
           if(bk) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Cliente</span></button>';
-          if(isBlocked(panelDate,t)) return '<button type="button" class="slot taken" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Bloqueado</span></button>';
+          if(isBlocked(panelDate,t)) return '<button type="button" class="slot taken" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">🚫 Bloqueado<br>toca pra liberar</span></button>';
           if(slotDateTime(panelDate,t).getTime()<=Date.now()) return '<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Encerrado</span></button>';
-          return '<button type="button" class="slot free" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Livre</span></button>';
+          return '<button type="button" class="slot free" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Livre<br>toca pra bloquear</span></button>';
         }).join("")
         +"</div>"
         +'<h3 style="margin-top:16px">Horário desse dia</h3>'
@@ -2090,7 +2090,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797392641";
+  var MINHA_VERSAO="1797393282";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
