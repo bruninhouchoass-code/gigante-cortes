@@ -1080,6 +1080,19 @@
     return DB.bookings.filter(function(b){ return b.date===ds && b.status!=="cancelado"; })
       .sort(function(a,b){ return slotDateTime(a.date,a.time)-slotDateTime(b.date,b.time); });
   }
+
+  function seenIds(){
+    try{ var v=localStorage.getItem("gc-vistos"); return v?JSON.parse(v):null; }catch(e){ return null; }
+  }
+  function newBookings(){
+    var seen=seenIds();
+    if(seen===null){
+      // primeira vez: marca os atuais como vistos, sem selo em ninguem
+      try{ localStorage.setItem("gc-vistos",JSON.stringify(DB.bookings.map(function(b){return b.id;}))); }catch(e){}
+      return [];
+    }
+    return DB.bookings.filter(function(b){ return b.status!=="cancelado" && seen.indexOf(b.id)<0; });
+  }
   var editingId=null;
   function renderPanel(){
     if(!unlocked) return;
@@ -1133,16 +1146,22 @@
 
     // agendamentos / lembretes do dia
     $("bookingsTitle").textContent="Agendamentos e lembretes — "+fmtDateShort(panelDate);
+    var novos=newBookings();
+    var novoIds={}; novos.forEach(function(b){ novoIds[b.id]=true; });
+    var novosHtml = novos.length
+      ? '<p class="day-sub" style="margin:0 0 10px">🆕 <b style="color:var(--gold2)">'+novos.length+" cliente"+(novos.length===1?" novo":"s novos")+'</b> desde a última vez que tu abriu. <button type="button" class="act" data-seenall="1">Já vi ✓</button></p>'
+      : "";
     if(isClosed(panelDate)){
-      $("panelBookings").innerHTML='<p class="empty">'+(weekday(panelDate)===0?"Domingo fechado":"Fechado nesse dia")+', sem agendamentos.</p>';
+      $("panelBookings").innerHTML=novosHtml+'<p class="empty">'+(weekday(panelDate)===0?"Domingo fechado":"Fechado nesse dia")+', sem agendamentos.</p>';
     }else if(!list.length){
-      $("panelBookings").innerHTML='<p class="empty">Nenhum cliente marcado nesse dia ainda.</p>';
+      $("panelBookings").innerHTML=novosHtml+'<p class="empty">Nenhum cliente marcado nesse dia ainda.</p>';
     }else{
-      $("panelBookings").innerHTML=list.map(function(b){
+      $("panelBookings").innerHTML=novosHtml+list.map(function(b){
         var isConf=b.status==="confirmado";
         var hasPhone=String(b.phone||"").replace(/\D/g,"").length>=10;
         return '<div class="booking"><div class="top"><span class="time">'+esc(b.time)+'</span>'
           +'<span class="who">'+esc(b.name||"Sem nome")+'</span>'
+          +(novoIds[b.id]?'<span class="badge" style="background:var(--gold);color:#111">🆕 NOVO</span>':"")
           +'<span class="badge '+(isConf?"conf":"pend")+'">'+(isConf?"Confirmado":"A confirmar")+"</span></div>"
           +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
           +(Number(b.price)>0?" · "+money(b.price):"")
@@ -1263,6 +1282,11 @@
       for(var i=0;i<els.length;i++) els[i].addEventListener("click",fn);
     }
 
+
+    on("[data-seenall]",function(){
+      try{ localStorage.setItem("gc-vistos",JSON.stringify(DB.bookings.map(function(b){return b.id;}))); }catch(e){}
+      renderPanel(); toast("Pronto, marcados como vistos ✓");
+    });
     on("[data-edit]",function(){
       editingId = editingId===this.getAttribute("data-edit") ? null : this.getAttribute("data-edit");
       renderPanel();
@@ -1588,7 +1612,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797381158";
+  var MINHA_VERSAO="1797381858";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
