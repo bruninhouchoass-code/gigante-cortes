@@ -273,6 +273,8 @@
   .scissors{font-family:"Rubik Wet Paint",cursive;font-size:clamp(30px,6.5vw,46px);letter-spacing:.06em;text-transform:none;color:var(--gold);line-height:1.25}
   .slogan{margin:0}
   .barbearia-grafite{width:min(360px,86vw);display:block;margin:2px auto 0}
+  .edit-form{margin-top:12px;padding:12px;border:1px dashed var(--gold);border-radius:12px}
+  .edit-form input,.edit-form select{width:100%;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1068,6 +1070,7 @@
     return DB.bookings.filter(function(b){ return b.date===ds && b.status!=="cancelado"; })
       .sort(function(a,b){ return slotDateTime(a.date,a.time)-slotDateTime(b.date,b.time); });
   }
+  var editingId=null;
   function renderPanel(){
     if(!unlocked) return;
     // seletor de dia: 11 a 31/dez e 01 a 31/jan
@@ -1122,7 +1125,9 @@
           +(Number(b.price)>0?" · "+money(b.price):"")
           +(b.payment?"<br>Pagamento: <b style=\"color:var(--text)\">"+esc(b.payment)+"</b>":"")
           +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
+          +(editingId===b.id ? editFormHtml(b) : "")
           +'<div class="actions">'
+          +'<button type="button" class="act" data-edit="'+esc(b.id)+'">✏️ Editar</button>'
           +(isConf?"":'<button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button>')
           +(hasPhone?'<a class="act remind" target="_blank" rel="noopener" href="'+waLink(b.phone,reminderText(b))+'">Lembrete no WhatsApp</a>':"")
           +'<button type="button" class="act cancel" data-cancel="'+esc(b.id)+'">Cancelar / desmarcar</button>'
@@ -1192,6 +1197,26 @@
 
     bindPanelActions(wl);
   }
+
+  function editFormHtml(b){
+    var svcOpts='<option value="">Não informado</option>'+SERVICES.map(function(s,i){
+      return '<option value="'+i+'"'+(b.service===s.name?" selected":"")+">"+esc(s.name)+" — "+money(s.price)+"</option>";
+    }).join("");
+    if(b.service && !SERVICES.some(function(s){return s.name===b.service;}))
+      svcOpts+='<option value="keep" selected>'+esc(b.service)+" — "+money(b.price||0)+" (atual)</option>";
+    var payOpts=["","Dinheiro","Pix","Cartão"].map(function(x){
+      return '<option value="'+x+'"'+((b.payment||"")===x?" selected":"")+">"+(x||"Não informado")+"</option>";
+    }).join("");
+    return '<div class="edit-form">'
+      +'<label class="f">Nome</label><input id="editName" type="text" value="'+esc(b.name||"")+'">'
+      +'<label class="f">Telefone</label><input id="editPhone" type="tel" value="'+esc(b.phone||"")+'">'
+      +'<label class="f">Serviço</label><select id="editService">'+svcOpts+'</select>'
+      +'<label class="f">Pagamento</label><select id="editPayment">'+payOpts+'</select>'
+      +'<div class="actions" style="margin-top:10px">'
+      +'<button type="button" class="act confirm" data-editsave="'+esc(b.id)+'">Salvar edição</button>'
+      +'<button type="button" class="act cancel" data-editcancel="1">Voltar sem salvar</button>'
+      +'</div></div>';
+  }
   function stat(v,k){ return '<div class="stat"><div class="v">'+v+'</div><div class="k">'+k+"</div></div>"; }
   function reminderText(b){
     return "Olá, "+b.name+"! Aqui é da Giigante Cortes ✂️ Passando para lembrar do seu horário: "
@@ -1214,6 +1239,26 @@
       var els=document.querySelectorAll(sel);
       for(var i=0;i<els.length;i++) els[i].addEventListener("click",fn);
     }
+
+    on("[data-edit]",function(){
+      editingId = editingId===this.getAttribute("data-edit") ? null : this.getAttribute("data-edit");
+      renderPanel();
+    });
+    on("[data-editcancel]",function(){ editingId=null; renderPanel(); });
+    on("[data-editsave]",function(){
+      var id=this.getAttribute("data-editsave");
+      var name=$("editName").value.trim(), phone=$("editPhone").value.trim();
+      var svcVal=$("editService").value, pay=$("editPayment").value;
+      if(!name){ toast("Coloca o nome do cliente."); return; }
+      panelAction(function(fresh){
+        var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
+        if(!b) return "Esse agendamento não existe mais.";
+        b.name=name; b.phone=phone; b.payment=pay;
+        if(svcVal===""){ b.service=""; b.price=0; }
+        else if(svcVal!=="keep"){ var s=SERVICES[parseInt(svcVal,10)]; b.service=s.name; b.price=s.price; }
+        return null;
+      },"Agendamento editado ✓",function(){ editingId=null; renderPanel(); });
+    });
     on("[data-confirm]",function(){
       var id=this.getAttribute("data-confirm");
       panelAction(function(fresh){
