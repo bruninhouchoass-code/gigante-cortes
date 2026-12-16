@@ -328,7 +328,7 @@
     </div>
     <div class="banner" id="banner" role="alert"></div>
         <div class="banner info" id="noticeBanner"></div>
-        <div class="banner show info">⚠️ Recado do barbeiro: no fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.</div>
+        <div class="banner show info" id="taxaBanner">⚠️ Recado do barbeiro: no fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.</div>
         <div class="banner show info" id="countdownBanner" style="display:none"></div>
         <div class="banner show info" id="natalBanner" style="display:none"></div>
         <button type="button" class="banner show info" id="nextSlotBanner" style="display:none;width:100%;cursor:pointer;font:inherit"></button>
@@ -489,9 +489,23 @@
       <p class="day-sub">Escreve o aviso do jeito que o cliente vai ler, por exemplo "Hoje só atendo até 18h". Toca em Publicar recado e ele aparece no topo do site na hora, só hoje. Amanhã some sozinho. Pra tirar antes, toca em Apagar recado.</p>
       <div class="full">
         <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h" style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;border-radius:14px;border:1px solid #6b5716;background:#1c1a14;color:#fff">
+        <p class="day-sub" style="margin:10px 0 6px">Recado pronto (toca e ele entra na caixa, aí é só ajustar):</p>
+        <div class="panel-nav" id="noticeTemplates">
+          <a href="#" data-template="No fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.">Taxa 50% falta</a>
+          <a href="#" data-template="Hoje só atendo até 18h">Hoje só até 18h</a>
+          <a href="#" data-template="Hoje não vou abrir">Hoje não abro</a>
+          <a href="#" data-template="Amanhã abro mais cedo">Amanhã abro mais cedo</a>
+          <a href="#" data-template="Últimos horários da semana, corre pra marcar!">Últimos horários</a>
+        </div>
+        <p class="day-sub" style="margin:10px 0 6px">Fica no site até quando?</p>
+        <div class="date-row" style="margin-bottom:10px"><select id="noticeUntil" aria-label="Recado fica até">
+          <option value="0">Só hoje</option><option value="1">Até amanhã</option><option value="7">A semana toda</option><option value="sempre">Pra sempre (até tu apagar)</option>
+        </select></div>
         <div class="reserve-row" style="margin-top:8px">
           <button type="button" id="noticeBtn">Publicar recado</button>
+          <button type="button" id="noticeEdit">✏️ Editar recado atual</button>
           <button type="button" id="noticeDel">Apagar recado</button>
+          <button type="button" id="taxaToggle">Esconder aviso da taxa 50%</button>
         </div>
         <p class="day-sub" id="noticeNow" style="margin-top:8px"></p>
       </div>
@@ -593,7 +607,7 @@
     {name:"Luzes", price:90, note:"Corte incluso", chem:true}
   ];
 
-  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], closedExtra:[], customHours:{}, notice:null, prices:{}, version:1};
+  var DB = {bookings:[], reserved:[], waitlist:[], reviews:[], openDays:[], closedExtra:[], customHours:{}, notice:null, prices:{}, hideTaxa:false, version:1};
   var loaded = false, busy = false;
   var selectedServices = [], selectedTime = null, selectedPayment = null; // pode marcar mais de um serviço (ex.: corte + barba)
   function svcName(){ return selectedServices.map(function(i){return SERVICES[i].name;}).join(" + "); }
@@ -806,6 +820,7 @@
       customHours: (data.customHours&&typeof data.customHours==="object")?data.customHours:{},
       notice: (data.notice&&typeof data.notice==="object")?data.notice:null,
       prices: (data.prices&&typeof data.prices==="object")?data.prices:{},
+      hideTaxa: !!data.hideTaxa,
       version: typeof data.version==="number"?data.version:1
     };
   }
@@ -827,10 +842,10 @@
       .then(normalize);
   }
   function saveDB(db){
-    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},version:(db.version||1)+1,compact:packBookings(db.bookings)};
+    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,version:(db.version||1)+1,compact:packBookings(db.bookings)};
     return fetchTimeout(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},60000)
       .then(function(r){ if(!r.ok) throw new Error("PUT "+r.status);
-        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},version:payload.version}; });
+        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,version:payload.version}; });
   }
   // lê fresco, aplica a mudança, salva a lista completa
   // (tempo maior aqui: o banco gratuito às vezes demora dezenas de segundos e
@@ -1468,7 +1483,7 @@
       }).join("");
     }
     var nn=$("noticeNow");
-    if(nn) nn.textContent=(DB.notice&&DB.notice.text&&DB.notice.date===todayStr())?("Recado de hoje no site: "+DB.notice.text):"Nenhum recado publicado hoje.";
+    if(nn) nn.textContent=(DB.notice&&DB.notice.text&&DB.notice.date<=todayStr()&&todayStr()<=(DB.notice.until||DB.notice.date))?("Recado no site agora: \u201C"+DB.notice.text+"\u201D (fica "+((DB.notice.until||"")>="2099"?"pra sempre, até tu apagar":"até "+fmtDateShort(DB.notice.until||DB.notice.date))+"). Pra mudar, toca em Editar, ajusta e publica de novo."):"Nenhum recado no site agora.";
 
     // lista de espera
     var wl=DB.waitlist.slice().sort(function(a,b){
@@ -1666,6 +1681,25 @@
         panelAction(function(fresh){ fresh.prices=novos; return null; },"Preços salvos 💰 Site já mostra os novos.");
       });
     }
+    var tpl=document.querySelectorAll("[data-template]");
+    for(var ti=0;ti<tpl.length;ti++){ if(!tpl[ti]._bound){ tpl[ti]._bound=true;
+      tpl[ti].addEventListener("click",function(ev){ ev.preventDefault(); var inp=$("noticeInput"); if(inp){ inp.value=this.getAttribute("data-template"); inp.focus(); } });
+    }}
+    var ne=$("noticeEdit");
+    if(ne && !ne._bound){ ne._bound=true;
+      ne.addEventListener("click",function(){
+        if(DB.notice&&DB.notice.text){ var inp=$("noticeInput"); if(inp){ inp.value=DB.notice.text; inp.focus(); toast("Recado atual na caixa ✏️ Ajusta e toca em Publicar."); } }
+        else toast("Não tem recado no site agora pra editar.");
+      });
+    }
+    var tt=$("taxaToggle");
+    if(tt){ tt.textContent=DB.hideTaxa?"Mostrar aviso da taxa 50%":"Esconder aviso da taxa 50%";
+      if(!tt._bound){ tt._bound=true;
+        tt.addEventListener("click",function(){
+          panelAction(function(fresh){ fresh.hideTaxa=!fresh.hideTaxa; return null; }, DB.hideTaxa?"Aviso da taxa voltou pro site ✓":"Aviso da taxa escondido ✓");
+        });
+      }
+    }
     var nb=$("noticeBtn");
     if(nb && !nb._bound){ nb._bound=true;
       nb.addEventListener("click",function(){
@@ -1808,8 +1842,9 @@
   }
   function renderNotice(){
     var el=$("noticeBanner"); if(!el) return;
+    var tb=$("taxaBanner"); if(tb) tb.style.display=DB.hideTaxa?"none":"";
     var n=DB.notice;
-    if(n && n.text && n.date===todayStr()){ el.textContent="📢 Recado do barbeiro: "+n.text; el.classList.add("show"); }
+    if(n && n.text && n.date<=todayStr() && todayStr()<=(n.until||n.date)){ el.textContent="📢 Recado do barbeiro: "+n.text; el.classList.add("show"); }
     else { el.textContent=""; el.classList.remove("show"); }
   }
   document.addEventListener("click",function(ev){
@@ -2090,7 +2125,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797393353";
+  var MINHA_VERSAO="1797393506";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
