@@ -546,6 +546,7 @@
   function svcPrice(){ return selectedServices.reduce(function(s,i){return s+SERVICES[i].price;},0); }
   var mode = "booking"; // booking | waitlist
   var unlocked = false;
+  var rescheduleId = null;
   var lastBookingId = null; // agendamento recém-criado, para cancelar na tela de sucesso
   var calYear = 2026, calMonth = 12; // mês exibido no calendário
 
@@ -678,7 +679,7 @@
         && (b.status==="confirmado");
       var entry=b.time+"="+enc(b.name||"");
       if(!isShort){
-        entry+="|"+enc(b.phone||"")+"|"+enc(b.service||"")+"|"+(Number(b.price)||0)+"|"+(b.status||"pendente")+"|"+enc(b.id||"")+"|"+enc(b.payment||"");
+        entry+="|"+enc(b.phone||"")+"|"+enc(b.service||"")+"|"+(Number(b.price)||0)+"|"+(b.status||"pendente")+"|"+enc(b.id||"")+"|"+enc(b.payment||"")+(b.remarcado?"|1":"");
       }
       (byDate[b.date]=byDate[b.date]||[]).push(entry);
     }
@@ -710,6 +711,7 @@
           b.status=f[4]||"pendente";
           if(f.length>=6 && f[5]) b.id=dec(f[5]);
           if(f.length>=7) b.payment=dec(f[6]);
+          if(f.length>=8 && f[7]==="1") b.remarcado=true;
         }
         out.push(b);
       }
@@ -920,7 +922,22 @@
     var free=$("times").querySelectorAll("[data-time]");
     for(var i=0;i<free.length;i++){
       free[i].addEventListener("click",function(){
-        selectedTime=this.getAttribute("data-time");
+        var t2=this.getAttribute("data-time");
+        if(rescheduleId){
+          var rid=rescheduleId, ndate=selectedDate;
+          var old=DB.bookings.filter(function(x){return x.id===rid;})[0];
+          if(!old){ rescheduleId=null; return; }
+          if(!window.confirm("Remarcar de "+fmtDate(old.date)+" às "+old.time+" para "+fmtDate(ndate)+" às "+t2+"?")) return;
+          panelAction(function(fresh){
+            var b=fresh.bookings.filter(function(x){return x.id===rid;})[0];
+            if(!b) return "Esse agendamento não existe mais.";
+            if(isTaken(ndate,t2,fresh)) return "Ops! Esse horário acabou de ser reservado. Seu horário antigo continua valendo — escolhe outro.";
+            b.date=ndate; b.time=t2; b.status="pendente"; b.remarcado=true;
+            return null;
+          },"Horário remarcado ✓ Aguardando o barbeiro confirmar de novo.",function(){ rescheduleId=null; renderMyBookings(); });
+          return;
+        }
+        selectedTime=t2;
         if(mode==="waitlist") setMode("booking");
         renderTimes(); renderSummary();
         $("formCard").scrollIntoView({behavior:"smooth",block:"center"});
@@ -1105,10 +1122,24 @@
         +'<span class="who">'+esc(fmtDate(b.date))+'</span></div>'
         +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
         +(b.payment?" · Pagamento: <b style=\"color:var(--text)\">"+esc(b.payment)+"</b>":"")+"</div>"
-        +'<div class="actions"><button type="button" class="act confirm" data-rebook="'+esc(b.id)+'">🔁 Marcar de novo</button>'
+        +'<div class="actions"><button type="button" class="act confirm" data-reschedule="'+esc(b.id)+'">📅 Remarcar</button>'
+        +'<button type="button" class="act" data-rebook="'+esc(b.id)+'">🔁 Marcar de novo</button>'
         +'<button type="button" class="act cancel" data-mycancel="'+esc(b.id)+'" data-myinfo="'+esc(fmtDate(b.date))+" às "+esc(b.time)+" · "+esc(b.service||"")+'">Cancelar</button></div></div>';
     }).join("");
 
+    var sbtns=$("myBookings").querySelectorAll("[data-reschedule]");
+    for(var s2=0;s2<sbtns.length;s2++){
+      sbtns[s2].addEventListener("click",function(){
+        var id=this.getAttribute("data-reschedule");
+        var b=DB.bookings.filter(function(x){return x.id===id;})[0];
+        if(!b) return;
+        rescheduleId=id;
+        selectedTime=null;
+        renderCalendar(); renderTimes();
+        document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
+        toast("Remarcando "+(b.service||"seu horário")+" de "+fmtDate(b.date)+" às "+b.time+". Toca no novo dia e horário livre — o antigo só libera depois que o novo salvar.");
+      });
+    }
     var rbtns=$("myBookings").querySelectorAll("[data-rebook]");
     for(var r=0;r<rbtns.length;r++){
       rbtns[r].addEventListener("click",function(){
@@ -1219,7 +1250,8 @@
       ? pend.map(function(b){
           return '<div class="booking"><div class="top"><span class="time">'+esc(b.time)+'</span>'
             +'<span class="who">'+esc(b.name||"Sem nome")+'</span>'
-            +'<span class="badge pend">'+esc(fmtDateShort(b.date))+"</span></div>"
+            +'<span class="badge pend">'+esc(fmtDateShort(b.date))+"</span>"
+            +(b.remarcado?'<span class="badge" style="background:#7c3aed;color:#fff">📅 Remarcado — confirmar de novo</span>':"")+"</div>"
             +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
             +(Number(b.price)>0?" · "+money(b.price):"")
             +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
@@ -1245,6 +1277,7 @@
         return '<div class="booking"><div class="top"><span class="time">'+esc(b.time)+'</span>'
           +'<span class="who">'+esc(b.name||"Sem nome")+'</span>'
           +(novoIds[b.id]?'<span class="badge" style="background:var(--gold);color:#111">🆕 NOVO</span>':"")
+          +(b.remarcado?'<span class="badge" style="background:#7c3aed;color:#fff">📅 Remarcado</span>':"")
           +'<span class="badge '+(isConf?"conf":"pend")+'">'+(isConf?"Confirmado":"A confirmar")+"</span></div>"
           +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
           +(Number(b.price)>0?" · "+money(b.price):"")
@@ -1790,7 +1823,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797386540";
+  var MINHA_VERSAO="1797386857";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
