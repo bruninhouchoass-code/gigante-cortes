@@ -491,7 +491,7 @@
         <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h" style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;border-radius:14px;border:1px solid #6b5716;background:#1c1a14;color:#fff">
         <p class="day-sub" style="margin:10px 0 6px">Ou toca num recado pronto e ele entra na caixa pra ajustar:</p>
         <div class="panel-nav" id="noticeTemplates">
-          <a href="#" data-template="No fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.">Taxa 50% falta</a>
+          <a href="#" data-template="No fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.">Usar o recado da taxa de 50%</a>
                   </div>
         <p class="day-sub" style="margin:10px 0 6px"><b>2.</b> Fica no site até quando?</p>
         <div class="date-row" style="margin-bottom:10px"><select id="noticeUntil" aria-label="Recado fica até">
@@ -501,7 +501,7 @@
           <p class="day-sub" style="margin:10px 0 6px"><b>3.</b> Toca em Publicar e ele aparece no topo do site na hora:</p><button type="button" id="noticeBtn">📢 Publicar recado</button>
           <button type="button" id="noticeEdit">✏️ Editar recado atual</button>
           <button type="button" id="noticeDel">🗑️ Apagar recado</button>
-          <button type="button" id="taxaToggle">Esconder aviso da taxa 50%</button>
+          <button type="button" id="taxaToggle">🙈 Esconder o aviso da taxa do site</button>
         </div>
         <p class="day-sub" id="noticeNow" style="margin-top:8px"></p>
         <h3 style="margin-top:16px">Recados que aparecem no topo do site</h3>
@@ -1695,7 +1695,7 @@
       });
     }
     var tt=$("taxaToggle");
-    if(tt){ tt.textContent=DB.hideTaxa?"Mostrar aviso da taxa 50%":"Esconder aviso da taxa 50%";
+    if(tt){ tt.textContent=DB.hideTaxa?"👁️ Mostrar o aviso da taxa no site":"🙈 Esconder o aviso da taxa do site";
       if(!tt._bound){ tt._bound=true;
         tt.addEventListener("click",function(){
           panelAction(function(fresh){ fresh.hideTaxa=!fresh.hideTaxa; return null; }, DB.hideTaxa?"Aviso da taxa voltou pro site ✓":"Aviso da taxa escondido ✓");
@@ -2128,7 +2128,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797394293";
+  var MINHA_VERSAO="1797394336";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
