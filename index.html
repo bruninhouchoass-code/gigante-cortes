@@ -349,7 +349,7 @@
             <li><b>17/12</b> — fechado</li>
             <li><b>20/12</b> — das 06:00 até meia-noite</li>
             <li><b>21/12</b> — fechado</li>
-            <li><b>22/12</b> — das 06:00 até meia-noite, só químicas (Nevou e Luzes)</li>
+            <li><b>22/12</b> — das 06:00 até meia-noite, só químicas (Nevou e Luzes), de hora em hora</li>
             <li><b>23/12</b> — das 06:00 até meia-noite</li>
             <li><b>24/12</b> — véspera de Natal, das 07:30 às 18:30</li>
             <li><b>25/12</b> — fechado (Natal)</li>
@@ -1913,7 +1913,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797389406";
+  var MINHA_VERSAO="1797389528";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
