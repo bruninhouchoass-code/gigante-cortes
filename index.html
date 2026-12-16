@@ -471,18 +471,17 @@
         <a href="#secResumo">📋 Resumo</a><a href="#pendTitle">⏳ Confirmar</a><a href="#bookingsTitle">💈 Agendamentos</a><a href="#secReservar">✏️ Reservar</a><a href="#secBloquear">🚫 Dias e horários</a><a href="#secRecado">📢 Recado</a><a href="#secPrecos">💰 Preços</a><a href="#secEspera">🕐 Espera</a><a href="#secAval">⭐ Avaliações</a>
       </div>
 
-      <h3 id="secResumo">📋 Resumo do dia</h3>
+      <h3 id="secResumo" class="collapsible closed-sec" data-sec="secResumoBody">📋 Resumo do dia <span class="arrow">▾</span></h3><div id="secResumoBody" class="sec-body hidden-sec">
       <div class="date-row">
         <select id="panelDate" aria-label="Dia do painel"></select>
         <button class="refresh" type="button" id="panelRefresh">↻ Atualizar</button>
       </div>
       <div class="stats" id="stats" style="margin-top:12px"></div>
-      <div class="stats" id="statsResumo" style="margin-top:12px"></div>
+      <div class="stats" id="statsResumo" style="margin-top:12px"></div></div>
 
-      <h3 id="pendTitle">⏳ Aguardando confirmação</h3>
-      <div id="panelPending"></div>
-      <h3 id="bookingsTitle" class="collapsible" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
-      <div id="secBookingsBody" class="sec-body"><div id="panelBookings"></div></div>
+      <h3 id="pendTitle" class="collapsible closed-sec" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body hidden-sec"><div id="panelPending"></div></div>
+      <h3 id="bookingsTitle" class="collapsible closed-sec" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
+      <div id="secBookingsBody" class="sec-body hidden-sec"><div id="panelBookings"></div></div>
 
       <h3 id="secReservar" class="collapsible closed-sec" data-sec="secReservarBody">✏️ Reservar horário manualmente <span class="arrow">▾</span></h3>
       <div id="secReservarBody" class="sec-body hidden-sec">
@@ -2157,7 +2156,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797396935";
+  var MINHA_VERSAO="1797397025";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
