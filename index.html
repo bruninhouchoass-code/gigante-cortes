@@ -286,6 +286,16 @@
   .pisca i:nth-child(4n+3){background:radial-gradient(circle at 35% 35%,#d9ffd9,#3c5 60%);box-shadow:0 0 12px 3px rgba(51,204,85,.75);animation-delay:.6s}
   .pisca i:nth-child(4n+4){background:radial-gradient(circle at 35% 35%,#d9ecff,#39f 60%);box-shadow:0 0 12px 3px rgba(51,153,255,.75);animation-delay:.9s}
   @keyframes pisca{from{opacity:.3;filter:brightness(.7)}to{opacity:1;filter:brightness(1.25)}}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+  .modal-bg.show{display:flex}
+  .modal{background:var(--card,#17171c);border:1px solid rgba(201,162,39,.5);border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  .modal p{font-size:17px;line-height:1.5;margin:0 0 18px;color:var(--text)}
+  .modal .row{display:flex;gap:10px}
+  .modal button{flex:1;padding:13px 8px;border-radius:12px;border:1px solid rgba(201,162,39,.55);background:transparent;color:var(--text);font-size:15px;font-weight:700;cursor:pointer}
+  .modal button.primary{background:var(--gold,#c9a227);color:#111;border-color:var(--gold,#c9a227)}
+  .modal button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+  .modal button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -927,7 +937,8 @@
           var rid=rescheduleId, ndate=selectedDate;
           var old=DB.bookings.filter(function(x){return x.id===rid;})[0];
           if(!old){ rescheduleId=null; return; }
-          if(!window.confirm("Remarcar de "+fmtDate(old.date)+" às "+old.time+" para "+fmtDate(ndate)+" às "+t2+"?")) return;
+          confirmarNaPagina("Trocar "+dm(old.date)+" às "+old.time+" por "+dm(ndate)+" às "+t2+"?",
+            "Sim, trocar","Voltar","primary",function(){
           panelAction(function(fresh){
             var b=fresh.bookings.filter(function(x){return x.id===rid;})[0];
             if(!b) return "Esse agendamento não existe mais.";
@@ -935,6 +946,7 @@
             b.date=ndate; b.time=t2; b.status="pendente"; b.remarcado=true;
             return null;
           },"Horário remarcado ✓ Aguardando o barbeiro confirmar de novo.",function(){ rescheduleId=null; renderMyBookings(); });
+          });
           return;
         }
         selectedTime=t2;
@@ -1103,6 +1115,23 @@
     if(!msg){ e.className="form-error"; e.textContent=""; return; }
     e.className="form-error show"; e.textContent=msg;
   }
+
+  var modalBusy=false;
+  function confirmarNaPagina(texto,btnSim,btnNao,classeSim,aoConfirmar){
+    if(modalBusy) return;
+    modalBusy=true;
+    $("modalText").textContent=texto;
+    var yes=$("modalYes"), no=$("modalNo");
+    yes.textContent=btnSim; no.textContent=btnNao;
+    yes.className=classeSim||"primary"; yes.disabled=false; no.disabled=false;
+    $("modalBg").className="modal-bg show";
+    yes.onclick=function(){
+      yes.disabled=true; no.disabled=true;
+      $("modalBg").className="modal-bg"; modalBusy=false;
+      aoConfirmar();
+    };
+    no.onclick=function(){ $("modalBg").className="modal-bg"; modalBusy=false; };
+  }
   function renderMyBookings(){
     if(!mySearchDigits) return;
     if(!loaded){
@@ -1122,8 +1151,8 @@
         +'<span class="who">'+esc(fmtDate(b.date))+'</span></div>'
         +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
         +(b.payment?" · Pagamento: <b style=\"color:var(--text)\">"+esc(b.payment)+"</b>":"")+"</div>"
-        +'<div class="actions"><button type="button" class="act confirm" data-reschedule="'+esc(b.id)+'">📅 Marcar outro dia</button>'
-        +'<button type="button" class="act" data-rebook="'+esc(b.id)+'">🔁 Marcar de novo</button>'
+        +'<div class="actions"><button type="button" class="act confirm" data-reschedule="'+esc(b.id)+'">📅 Remarcar</button>'
+        +'<button type="button" class="act" data-rebook="'+esc(b.id)+'">🗓️ Marcar outro dia</button>'
         +'<button type="button" class="act cancel" data-mycancel="'+esc(b.id)+'" data-myinfo="'+esc(fmtDate(b.date))+" às "+esc(b.time)+" · "+esc(b.service||"")+'">Cancelar</button></div></div>';
     }).join("");
 
@@ -1133,11 +1162,14 @@
         var id=this.getAttribute("data-reschedule");
         var b=DB.bookings.filter(function(x){return x.id===id;})[0];
         if(!b) return;
-        rescheduleId=id;
-        selectedTime=null;
-        renderCalendar(); renderTimes();
-        document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
-        toast("Seu horário atual continua marcado. Toca no novo dia e horário livre — ele só muda depois que tu confirmar a troca.");
+        confirmarNaPagina("Quer trocar seu horário de "+dm(b.date)+" às "+b.time+"? Ele só será liberado depois que você confirmar o novo.",
+          "Escolher novo horário","Voltar","primary",function(){
+            rescheduleId=id;
+            selectedTime=null;
+            renderCalendar(); renderTimes();
+            document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
+            toast("Seu horário atual continua marcado. Toca no novo dia e horário livre.");
+          });
       });
     }
     var rbtns=$("myBookings").querySelectorAll("[data-rebook]");
@@ -1154,7 +1186,7 @@
         selectedTime=null;
         renderServices(); renderCalendar(); renderTimes(); renderSummary();
         document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
-        toast("Serviço já escolhido ✓ Agora toca no dia e no horário.");
+        toast("Seu horário atual continua marcado. Serviço já escolhido ✓ Toca no novo dia e horário.");
       });
     }
     var btns=$("myBookings").querySelectorAll("[data-mycancel]");
@@ -1162,12 +1194,15 @@
       btns[i].addEventListener("click",function(){
         var id=this.getAttribute("data-mycancel");
         var info=this.getAttribute("data-myinfo");
-        if(!window.confirm("Cancelar "+info+"? O horário vai ficar livre de novo.")) return;
+        var bb=DB.bookings.filter(function(x){return x.id===id;})[0];
+        confirmarNaPagina("Cancelar seu horário de "+(bb?dm(bb.date):"")+" às "+(bb?bb.time:"")+"? Essa vaga ficará livre para outra pessoa.",
+          "Sim, cancelar","Manter horário","danger",function(){
         panelAction(function(fresh){
           var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
           if(!b) return "Esse agendamento não existe mais.";
           b.status="cancelado"; return null;
         },"Agendamento cancelado. O horário ficou livre.",function(){ renderMyBookings(); });
+        });
       });
     }
   }
@@ -1823,7 +1858,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797387325";
+  var MINHA_VERSAO="1797387428";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
@@ -1836,5 +1871,9 @@
   }catch(e){}
 })();
 </script>
+<div class="modal-bg" id="modalBg"><div class="modal" role="dialog" aria-modal="true">
+  <p id="modalText"></p>
+  <div class="row"><button type="button" id="modalNo">Voltar</button><button type="button" id="modalYes" class="primary">Confirmar</button></div>
+</div></div>
 </body>
 </html>
