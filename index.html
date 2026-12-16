@@ -1900,7 +1900,7 @@
     return Promise.resolve("");
   }
   try{
-    if(localStorage.getItem("gc-painel-aberto")==="1" && /[?&]painel=1/.test(location.search)){
+    if(false){ // senha pedida toda vez que abre o painel
       unlocked=true;
       $("lockBox").style.display="none";
       $("panel").style.display="";
@@ -2010,7 +2010,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797391035";
+  var MINHA_VERSAO="1797391307";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
