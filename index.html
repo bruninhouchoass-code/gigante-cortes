@@ -486,21 +486,21 @@
 
       <h3 id="secRecado" class="collapsible closed-sec" data-sec="secRecadoBody">📢 Recado pros clientes <span class="arrow">▾</span></h3>
       <div id="secRecadoBody" class="sec-body hidden-sec">
-      <p class="day-sub">Escreve o aviso do jeito que o cliente vai ler, por exemplo "Hoje só atendo até 18h". Toca em Publicar recado e ele aparece no topo do site na hora, só hoje. Amanhã some sozinho. Pra tirar antes, toca em Apagar recado.</p>
+      <p class="day-sub"><b>1.</b> Escreve o recado do jeito que o cliente vai ler, por exemplo "Hoje só atendo até 18h".</p>
       <div class="full">
         <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h" style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;border-radius:14px;border:1px solid #6b5716;background:#1c1a14;color:#fff">
-        <p class="day-sub" style="margin:10px 0 6px">Recado pronto (toca e ele entra na caixa, aí é só ajustar):</p>
+        <p class="day-sub" style="margin:10px 0 6px">Ou toca num recado pronto e ele entra na caixa pra ajustar:</p>
         <div class="panel-nav" id="noticeTemplates">
           <a href="#" data-template="No fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.">Taxa 50% falta</a>
                   </div>
-        <p class="day-sub" style="margin:10px 0 6px">Fica no site até quando?</p>
+        <p class="day-sub" style="margin:10px 0 6px"><b>2.</b> Fica no site até quando?</p>
         <div class="date-row" style="margin-bottom:10px"><select id="noticeUntil" aria-label="Recado fica até">
           <option value="0">Só hoje</option><option value="1">Até amanhã</option><option value="7">A semana toda</option><option value="sempre">Pra sempre (até tu apagar)</option>
         </select></div>
         <div class="reserve-row" style="margin-top:8px">
-          <button type="button" id="noticeBtn">Publicar recado</button>
+          <p class="day-sub" style="margin:10px 0 6px"><b>3.</b> Toca em Publicar e ele aparece no topo do site na hora:</p><button type="button" id="noticeBtn">📢 Publicar recado</button>
           <button type="button" id="noticeEdit">✏️ Editar recado atual</button>
-          <button type="button" id="noticeDel">Apagar recado</button>
+          <button type="button" id="noticeDel">🗑️ Apagar recado</button>
           <button type="button" id="taxaToggle">Esconder aviso da taxa 50%</button>
         </div>
         <p class="day-sub" id="noticeNow" style="margin-top:8px"></p>
@@ -2124,7 +2124,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797393843";
+  var MINHA_VERSAO="1797393872";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
