@@ -543,6 +543,16 @@
   }
   calYear=yearNum(selectedDate); calMonth=monthNum(selectedDate);
   var panelDate = selectedDate;
+  // painel abre no proximo dia que ainda tem horario futuro (hoje acabou -> amanha)
+  function dayHasFutureSlot(ds){
+    var s=slotsFor(ds);
+    for(var i=0;i<s.length;i++){ if(s[i]!=="ALMOCO" && slotDateTime(ds,s[i]).getTime()>Date.now()) return true; }
+    return false;
+  }
+  while(!dayHasFutureSlot(panelDate) && panelDate<"2027-01-31"){
+    var pd2=new Date(panelDate+"T12:00:00"); pd2.setDate(pd2.getDate()+1);
+    panelDate=dateStr(pd2.getFullYear(),pd2.getMonth()+1,pd2.getDate());
+  }
 
   /* ---------- horários de cada dia ---------- */
   function rangeSlots(startH,startM,endH,endM){
@@ -1488,7 +1498,6 @@
       unlocked=true;
       $("lockBox").style.display="none";
       $("panel").style.display="";
-      panelDate=selectedDate;
       load(false).then(renderPanel);
     }
   }catch(e){}
@@ -1502,7 +1511,6 @@
       $("lockError").className="form-error";
       $("lockBox").style.display="none";
       $("panel").style.display="";
-      panelDate=selectedDate;
       load(false).then(renderPanel);
       toast("Painel liberado. Bom trabalho! ✂️");
     }else{
@@ -1580,7 +1588,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797380873";
+  var MINHA_VERSAO="1797381158";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
