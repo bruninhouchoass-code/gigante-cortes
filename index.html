@@ -455,7 +455,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <p>Área só do barbeiro: ver os clientes do dia, confirmar, desmarcar, reservar horário e mandar lembrete.</p>
       <form id="lockForm">
         <label class="f" for="passInput" style="text-align:left">Senha</label>
-        <div style="display:flex;gap:8px;align-items:stretch"><input type="password" id="passInput" autocomplete="current-password" placeholder="Digite a senha" style="flex:1"><button type="button" id="passEye" aria-label="Mostrar senha" style="width:46px;flex:0 0 46px;border-radius:12px;border:1px solid #6b5716;background:transparent;font-size:16px">🙈</button></div>
+        <div style="display:flex;gap:8px;align-items:stretch"><input type="password" id="passInput" autocomplete="current-password" placeholder="Digite a senha" style="flex:1"><button type="button" id="passEye" aria-label="Mostrar senha" style="width:46px;flex:0 0 46px;border-radius:12px;border:1px solid #6b5716;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8c96a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></svg></button></div>
         <div class="form-error" id="lockError" role="alert">Senha errada. Tenta de novo.</div>
         <button class="big-btn" type="submit">Entrar no painel</button>
       </form>
@@ -2072,6 +2072,14 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       $("reviewName").value=""; $("reviewText").value=""; $("reviewForm").style.display="none";
     });
   });
+  var EYE_ON="<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8c96a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>";
+  var EYE_OFF="<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8c96a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></svg>";
+  $("passEye").addEventListener("click",function(){
+    var inp=$("passInput");
+    if(inp.type==="password"){ inp.type="text"; this.innerHTML=EYE_ON; this.setAttribute("aria-label","Esconder senha"); }
+    else{ inp.type="password"; this.innerHTML=EYE_OFF; this.setAttribute("aria-label","Mostrar senha"); }
+    inp.focus();
+  });
   $("lockForm").addEventListener("submit",function(ev){
     ev.preventDefault();
     sha256Hex($("passInput").value).then(function(hash){
@@ -2159,7 +2167,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797399203";
+  var MINHA_VERSAO="1797399272";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
