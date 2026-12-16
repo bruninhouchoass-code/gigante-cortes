@@ -515,7 +515,8 @@
 
       <h3 id="secReservar" class="collapsible closed-sec" data-sec="secReservarBody">✏️ Reservar horário manualmente <span class="arrow">▾</span></h3>
       <div id="secReservarBody" class="sec-body hidden-sec">
-      <p class="day-sub">Coloque o nome da pessoa aqui. Para os clientes continua aparecendo só “Reservado”, sem nome — o nome, o telefone e o serviço ficam só neste painel.</p>
+      <p class="day-sub">Pra marcar alguém na mão: primeiro escolhe o dia aqui, depois o nome, o serviço e um horário livre. Para os clientes aparece só “Reservado”, sem nome.</p>
+      <div class="date-row" style="margin-bottom:12px"><select id="reserveDate" aria-label="Dia para reservar"></select></div>
       <div class="reserve-form">
         <div class="full">
           <label class="f" for="reserveName">Nome da pessoa</label>
@@ -1401,7 +1402,7 @@
     }
 
     // reservar manualmente, com nome (só o painel vê)
-    $("reserveDateLbl").textContent=fmtDateShort(panelDate);
+    $("reserveDateLbl").textContent=fmtDateShort(panelDate); var rd=$("reserveDate"); if(rd){ rd.innerHTML=dayOptions(panelDate); }
     var freeSlots=slotsFor(panelDate).filter(function(t){ return t!=="ALMOCO" && !isTaken(panelDate,t) && slotDateTime(panelDate,t).getTime()>Date.now(); });
     $("reserveTime").innerHTML = freeSlots.length
       ? freeSlots.map(function(t){ return '<option value="'+t+'">'+t+"</option>"; }).join("")
@@ -1638,6 +1639,8 @@
         },"Dia fechado 🔒");
       });
     });
+    var rdd=$("reserveDate");
+    if(rdd && !rdd._bound){ rdd._bound=true; rdd.addEventListener("change",function(){ panelDate=this.value; renderPanel(); var el=$("secReservar"); if(el) el.scrollIntoView(); }); }
     var cd=$("customDate");
     if(cd) cd.addEventListener("change",function(){ panelDate=this.value; renderPanel(); var el=$("secBloquear"); if(el) el.scrollIntoView(); });
     on("[data-customhours]",function(){
@@ -2087,7 +2090,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797392414";
+  var MINHA_VERSAO="1797392641";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
