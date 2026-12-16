@@ -479,7 +479,7 @@
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="stats" id="statsResumo" style="margin-top:12px"></div></div>
 
-      <h3 id="pendTitle" class="collapsible closed-sec" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body hidden-sec"><div id="panelPending"></div></div>
+      <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
       <h3 id="bookingsTitle" class="collapsible closed-sec" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
       <div id="secBookingsBody" class="sec-body hidden-sec"><div id="panelBookings"></div></div>
 
@@ -2156,7 +2156,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797397025";
+  var MINHA_VERSAO="1797397053";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
