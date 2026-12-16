@@ -515,7 +515,7 @@
       <div id="panelReserved" style="margin-top:12px"></div>
 
       <h3 id="secRecado">📢 Recado pros clientes</h3>
-      <p class="day-sub">Escreve um aviso e ele aparece no topo do site hoje. Amanhã some sozinho.</p>
+      <p class="day-sub">Escreve o aviso do jeito que o cliente vai ler, por exemplo "Hoje só atendo até 18h". Toca em Publicar recado e ele aparece no topo do site na hora, só hoje. Amanhã some sozinho. Pra tirar antes, toca em Apagar recado.</p>
       <div class="full">
         <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h">
         <div class="reserve-row" style="margin-top:8px">
@@ -526,7 +526,7 @@
       </div>
 
       <h3 id="secBloquear">🚫 Bloquear, fechar ou abrir dia</h3>
-      <p class="day-sub">Não vai atender nesse dia ou num horário? Escolhe o dia aqui, bloqueia e o cliente não consegue marcar. Pra desfazer, toca em liberar.</p>
+      <p class="day-sub">Escolhe o dia aqui embaixo. Nesse dia tu pode: bloquear um horário só (toca nele), bloquear o dia todo, fechar o dia, abrir um dia que estava fechado e mudar que horas abre e fecha. Cliente não consegue marcar no que estiver bloqueado ou fechado.</p>
       <div class="date-row" style="margin-bottom:12px">
         <select id="blockDate" aria-label="Dia para bloquear"></select>
       </div>
@@ -1262,6 +1262,15 @@
     return DB.bookings.filter(function(b){ return b.status!=="cancelado" && seen.indexOf(b.id)<0; });
   }
   var editingId=null;
+  function dayOptions(sel){
+    var out="", days=[];
+    for(var pd=11;pd<=31;pd++) days.push(dateStr(2026,12,pd));
+    for(var pj=1;pj<=31;pj++) days.push(dateStr(2027,1,pj));
+    for(var i=0;i<days.length;i++){ var ds=days[i];
+      out+='<option value="'+ds+'"'+(ds===sel?" selected":"")+">"+fmtDate(ds).replace(/^./,function(c){return c.toUpperCase();})+(isPastDay(ds)?" (já passou)":isClosed(ds)?" (fechado)":"")+"</option>";
+    }
+    return out;
+  }
   function hourOptions(sel){
     var out="";
     for(var m=5*60;m<=23*60+30;m+=30){ var t=pad(Math.floor(m/60))+":"+pad(m%60); out+='<option value="'+t+'"'+(t===sel?" selected":"")+">"+t+"</option>"; }
@@ -1396,7 +1405,7 @@
     }else if(isClosed(panelDate)){
       blockHtml='<p class="empty">Nesse dia a barbearia está fechada.</p>'
         +'<button type="button" class="big-btn" data-openday="1">🔓 Abrir esse dia</button>'
-        +'<p class="day-sub" style="margin-top:8px">Ao abrir, os horários que já passaram ficam como Encerrado e os próximos ficam livres pros clientes marcarem.</p>';
+        +'<p class="day-sub" style="margin-top:8px">Ao abrir, esse dia passa a aceitar marcação. Horário que já passou fica como Encerrado — por exemplo, abriu às 16h, os horários da manhã já foram e os das 16h em diante ficam livres.</p>';
     }else{
       var dayBlocked=isDayBlocked(panelDate);
       blockHtml=((DB.openDays&&DB.openDays.indexOf(panelDate)>=0)?'<button type="button" class="big-btn" data-openday="0">🔒 Fechar esse dia de novo</button><p class="day-sub" style="margin:8px 0">Esse dia foi aberto por ti no painel.</p>':"")
@@ -1414,14 +1423,16 @@
         }).join("")
         +"</div>"
         +'<h3 style="margin-top:16px">Horário desse dia</h3>'
-        +'<p class="day-sub">Quer abrir mais cedo ou fechar mais tarde só nesse dia? Escolhe aqui:</p>'
+        +'<p class="day-sub">Serve pra um dia específico abrir mais cedo ou fechar mais tarde que o normal. Exemplo: sábado abrir 07:00 em vez de 08:30, ou fechar 22:00 em vez de 20:00. Primeiro escolhe o dia aqui:</p>'
+        +'<div class="date-row" style="margin-bottom:12px"><select id="customDate" aria-label="Dia para mudar o horário">'+dayOptions(panelDate)+'</select></div>'
+        +'<p class="day-sub">Agora escolhe: em "Abre", o primeiro horário que o cliente pode marcar; em "Fecha", o último horário. Depois toca em Salvar horário desse dia. Vale só pra esse dia, os outros continuam normais.</p>'
         +'<div class="reserve-row"><label>Abre <select id="customOpen">'+hourOptions((DB.customHours&&DB.customHours[panelDate]||{}).open||"08:30")+'</select></label>'
         +'<label>Fecha <select id="customClose">'+hourOptions((DB.customHours&&DB.customHours[panelDate]||{}).close||"20:00")+'</select></label></div>'
         +'<div class="reserve-row" style="margin-top:8px"><button type="button" class="big-btn" data-customhours="1">Salvar horário desse dia</button>'
         +((DB.customHours&&DB.customHours[panelDate])?'<button type="button" class="big-btn" data-customhours="0">Voltar ao horário normal</button>':"")
         +'</div>'
         +'<button type="button" class="big-btn" style="margin-top:12px" data-closeday="1">🔒 Fechar esse dia</button>'
-        +'<p class="day-sub" style="margin-top:8px">Fecha o dia inteiro pros clientes. Cliente já marcado continua marcado.</p>';
+        +'<p class="day-sub" style="margin-top:8px">Fecha esse dia inteiro: nenhum cliente novo consegue marcar. Quem já tinha marcado continua marcado — se quiser desmarcar alguém, cancela no nome da pessoa e avisa ela.</p>';
     }
     $("panelBlock").innerHTML=blockHtml;
     var nn=$("noticeNow");
@@ -1596,6 +1607,8 @@
         },"Dia fechado 🔒");
       });
     });
+    var cd=$("customDate");
+    if(cd) cd.addEventListener("change",function(){ panelDate=this.value; renderPanel(); var el=$("secBloquear"); if(el) el.scrollIntoView(); });
     on("[data-customhours]",function(){
       var save=this.getAttribute("data-customhours")==="1";
       var o=$("customOpen")?$("customOpen").value:"", c=$("customClose")?$("customClose").value:"";
@@ -2017,7 +2030,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797391467";
+  var MINHA_VERSAO="1797391578";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
