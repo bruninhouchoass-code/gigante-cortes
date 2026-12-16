@@ -1122,7 +1122,7 @@
         +'<span class="who">'+esc(fmtDate(b.date))+'</span></div>'
         +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
         +(b.payment?" · Pagamento: <b style=\"color:var(--text)\">"+esc(b.payment)+"</b>":"")+"</div>"
-        +'<div class="actions"><button type="button" class="act confirm" data-reschedule="'+esc(b.id)+'">📅 Remarcar</button>'
+        +'<div class="actions"><button type="button" class="act confirm" data-reschedule="'+esc(b.id)+'">📅 Marcar outro dia</button>'
         +'<button type="button" class="act" data-rebook="'+esc(b.id)+'">🔁 Marcar de novo</button>'
         +'<button type="button" class="act cancel" data-mycancel="'+esc(b.id)+'" data-myinfo="'+esc(fmtDate(b.date))+" às "+esc(b.time)+" · "+esc(b.service||"")+'">Cancelar</button></div></div>';
     }).join("");
@@ -1137,7 +1137,7 @@
         selectedTime=null;
         renderCalendar(); renderTimes();
         document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
-        toast("Remarcando "+(b.service||"seu horário")+" de "+fmtDate(b.date)+" às "+b.time+". Toca no novo dia e horário livre — o antigo só libera depois que o novo salvar.");
+        toast("Seu horário atual continua marcado. Toca no novo dia e horário livre — ele só muda depois que tu confirmar a troca.");
       });
     }
     var rbtns=$("myBookings").querySelectorAll("[data-rebook]");
@@ -1823,7 +1823,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797386857";
+  var MINHA_VERSAO="1797387325";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
