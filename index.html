@@ -411,6 +411,7 @@
         <button class="refresh" type="button" id="panelRefresh">↻ Atualizar</button>
       </div>
       <div class="stats" id="stats" style="margin-top:12px"></div>
+      <div class="stats" id="statsResumo" style="margin-top:12px"></div>
 
       <h3 id="bookingsTitle">Agendamentos do dia</h3>
       <div id="panelBookings"></div>
@@ -1107,6 +1108,19 @@
     $("stats").innerHTML=
       stat(list.length,"Clientes no dia")+stat(conf,"Confirmados")
       +stat(money(total),"Previsto no dia")+stat((isClosed(panelDate)||isPastDay(panelDate)||isDayBlocked(panelDate))?"—":freeCount(panelDate),"Horários livres");
+    // resumo semana/mes (so o painel ve)
+    var pdParts=panelDate.split("-"), pDate=new Date(+pdParts[0],+pdParts[1]-1,+pdParts[2]);
+    var dow=(pDate.getDay()+6)%7; // segunda=0
+    var mon=new Date(pDate); mon.setDate(pDate.getDate()-dow);
+    var sun=new Date(mon); sun.setDate(mon.getDate()+6);
+    function dsOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+    var weekList=DB.bookings.filter(function(b){ return b.status!=="cancelado" && b.date>=dsOf(mon) && b.date<=dsOf(sun); });
+    var monthPrefix=panelDate.slice(0,7);
+    var monthList=DB.bookings.filter(function(b){ return b.status!=="cancelado" && b.date.slice(0,7)===monthPrefix; });
+    function sumPrice(l){ return l.reduce(function(s,b){return s+(Number(b.price)||0);},0); }
+    $("statsResumo").innerHTML=
+      '<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Essa semana: '+weekList.length+" cliente"+(weekList.length===1?"":"s")+" · "+money(sumPrice(weekList))+'</div></div>'
+      +'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Esse mês: '+monthList.length+" cliente"+(monthList.length===1?"":"s")+" · "+money(sumPrice(monthList))+'</div></div>';
 
     // agendamentos / lembretes do dia
     $("bookingsTitle").textContent="Agendamentos e lembretes — "+fmtDateShort(panelDate);
@@ -1556,7 +1570,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797379770";
+  var MINHA_VERSAO="1797379913";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
