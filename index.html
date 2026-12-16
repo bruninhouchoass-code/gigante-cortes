@@ -492,11 +492,7 @@
         <p class="day-sub" style="margin:10px 0 6px">Recado pronto (toca e ele entra na caixa, aí é só ajustar):</p>
         <div class="panel-nav" id="noticeTemplates">
           <a href="#" data-template="No fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.">Taxa 50% falta</a>
-          <a href="#" data-template="Hoje só atendo até 18h">Hoje só até 18h</a>
-          <a href="#" data-template="Hoje não vou abrir">Hoje não abro</a>
-          <a href="#" data-template="Amanhã abro mais cedo">Amanhã abro mais cedo</a>
-          <a href="#" data-template="Últimos horários da semana, corre pra marcar!">Últimos horários</a>
-        </div>
+                  </div>
         <p class="day-sub" style="margin:10px 0 6px">Fica no site até quando?</p>
         <div class="date-row" style="margin-bottom:10px"><select id="noticeUntil" aria-label="Recado fica até">
           <option value="0">Só hoje</option><option value="1">Até amanhã</option><option value="7">A semana toda</option><option value="sempre">Pra sempre (até tu apagar)</option>
@@ -1845,6 +1841,7 @@
     var tb=$("taxaBanner"); if(tb) tb.style.display=DB.hideTaxa?"none":"";
     var n=DB.notice;
     if(n && n.text && n.date<=todayStr() && todayStr()<=(n.until||n.date)){ el.textContent="📢 Recado do barbeiro: "+n.text; el.classList.add("show"); }
+    else if(isClosed(todayStr())){ el.textContent="📢 Hoje a barbearia está fechada. Toca num dia aberto pra marcar teu horário ✂️"; el.classList.add("show"); }
     else { el.textContent=""; el.classList.remove("show"); }
   }
   document.addEventListener("click",function(ev){
@@ -2125,7 +2122,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797393506";
+  var MINHA_VERSAO="1797393766";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
