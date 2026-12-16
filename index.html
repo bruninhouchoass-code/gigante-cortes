@@ -1214,7 +1214,7 @@
             +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
             +'<div class="actions"><button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button></div></div>';
         }).join("")
-      : '<p class="empty">Nada aguardando confirmação. Tudo confirmado ✓</p>';
+      : '<p class="empty">Aqui aparecem os clientes que marcaram e ainda estão esperando tu confirmar. É só tocar em ✓ Confirmar. Por enquanto não tem ninguém esperando — tudo confirmado ✓</p>';
 
     // agendamentos / lembretes do dia
     $("bookingsTitle").textContent="Agendamentos e lembretes — "+fmtDateShort(panelDate);
@@ -1779,7 +1779,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797385559";
+  var MINHA_VERSAO="1797385726";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
