@@ -1502,7 +1502,7 @@
     var today=todayStr();
     if(today<="2026-12-25"){
       el.style.display="";
-      el.innerHTML="🎅 A <b>Giigante Cortes</b> deseja um <b>Feliz Natal</b> pra ti e tua família! 🎄✂️";
+      el.innerHTML="🎅 A <b>Giigante Cortes</b> deseja um <b>Feliz Natal</b> para você e sua família! 🎄✂️";
     }else if(today<="2027-01-01"){
       el.style.display="";
       el.innerHTML="🎆 A <b>Giigante Cortes</b> deseja um <b>Feliz Ano Novo</b>! Que 2027 venha com muito estilo ✂️";
@@ -1761,7 +1761,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797383348";
+  var MINHA_VERSAO="1797383463";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
