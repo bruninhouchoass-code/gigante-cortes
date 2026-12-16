@@ -556,7 +556,7 @@
       </div>
       <h3 id="secPrecos" class="collapsible closed-sec" data-sec="secPrecosBody">💰 Preços dos serviços <span class="arrow">▾</span></h3>
       <div id="secPrecosBody" class="sec-body hidden-sec">
-      <p class="day-sub">Aqui tu muda o <b>nome</b> e o <b>preço</b> de cada serviço, apaga serviço e cria serviço novo. Toca em Salvar e o site dos clientes já mostra do jeito novo. Quem já tinha marcado continua como estava.</p>
+      <p class="day-sub"><b>1.</b> Toca no nome ou no preço do serviço e muda.<br><b>2.</b> Toca em <b>💾 Salvar serviços e preços</b> e o site já mostra do jeito novo.<br>Pra criar serviço novo, escreve o nome e o preço aqui embaixo e toca em <b>➕ Criar serviço</b>. Pra apagar um serviço, toca no 🗑️ dele. Quem já tinha marcado continua como estava.</p>
       <div id="priceList"></div>
       <div class="reserve-row" style="margin-top:12px;align-items:center"><input id="newSvcName" placeholder="Nome do serviço novo. Ex.: Degradê" style="flex:1"><label>R$ <input type="number" id="newSvcPrice" min="0" step="1" inputmode="numeric" placeholder="30" style="width:80px"></label><button type="button" id="svcAdd">➕ Criar serviço</button></div>
       <button type="button" class="big-btn" id="priceSave" style="margin-top:10px">💾 Salvar serviços e preços</button>
@@ -2157,7 +2157,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797395780";
+  var MINHA_VERSAO="1797395828";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
