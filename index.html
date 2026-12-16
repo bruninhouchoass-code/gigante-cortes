@@ -468,7 +468,7 @@
 
       <div class="next-client" id="nextClient"></div>
       <div class="panel-nav">
-        <a href="#secResumo">📋 Resumo</a><a href="#pendTitle">⏳ Confirmar</a><a href="#bookingsTitle">💈 Agendamentos</a><a href="#secRecado">📢 Recado</a><a href="#secBloquear">🚫 Dias e horários</a><a href="#secPrecos">💰 Preços</a><a href="#secReservar">✏️ Reservar</a><a href="#secEspera">🕐 Espera</a><a href="#secAval">⭐ Avaliações</a>
+        <a href="#secResumo">📋 Resumo</a><a href="#pendTitle">⏳ Confirmar</a><a href="#bookingsTitle">💈 Agendamentos</a><a href="#secReservar">✏️ Reservar</a><a href="#secBloquear">🚫 Dias e horários</a><a href="#secRecado">📢 Recado</a><a href="#secPrecos">💰 Preços</a><a href="#secEspera">🕐 Espera</a><a href="#secAval">⭐ Avaliações</a>
       </div>
 
       <h3 id="secResumo">📋 Resumo do dia</h3>
@@ -483,46 +483,6 @@
       <div id="panelPending"></div>
       <h3 id="bookingsTitle" class="collapsible" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
       <div id="secBookingsBody" class="sec-body"><div id="panelBookings"></div></div>
-
-      <h3 id="secRecado" class="collapsible closed-sec" data-sec="secRecadoBody">📢 Recado pros clientes <span class="arrow">▾</span></h3>
-      <div id="secRecadoBody" class="sec-body hidden-sec">
-      <p class="day-sub"><b>1.</b> Escreve o recado do jeito que o cliente vai ler, por exemplo "Hoje só atendo até 18h".</p>
-      <div class="full">
-        <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h" style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;border-radius:14px;border:1px solid #6b5716;background:#1c1a14;color:#fff">
-        <p class="day-sub" style="margin:10px 0 6px"><b>2.</b> Fica no site até quando?</p>
-        <div class="date-row" style="margin-bottom:10px"><select id="noticeUntil" aria-label="Recado fica até">
-          <option value="0">Só hoje</option><option value="1">Até amanhã</option><option value="7">A semana toda</option><option value="sempre">Pra sempre, até tu apagar quando quiser</option>
-        </select></div>
-        <div class="reserve-row" style="margin-top:8px">
-          <p class="day-sub" style="margin:10px 0 6px"><b>3.</b> Toca em Publicar e ele aparece no topo do site na hora:</p><button type="button" id="noticeBtn">📢 Publicar recado</button>
-          <button type="button" id="noticeEdit">✏️ Editar recado atual</button>
-          <button type="button" id="noticeDel">🗑️ Apagar recado</button>
-        </div>
-        <div id="noticeNow" style="margin-top:12px;padding:14px 16px;border:1px solid #6b5716;border-radius:14px;background:#1c1a14;line-height:1.5"></div>
-        <h3 style="margin-top:16px">Recados que aparecem no topo do site</h3>
-        <p class="day-sub" style="line-height:1.9">
-        📢 <b>Teu recado</b> — o que tu publicar aqui aparece no topo do site. Pra mudar, toca em Editar; pra tirar, em Apagar.<br>
-        ⚠️ <b>Aviso da taxa de 50%</b> — fica sempre no topo do site, não precisa mexer.<br>
-        🎄 <b>Contagem do Natal e Feliz Natal</b> — aparecem sozinhos no fim de ano e somem depois do Natal, não precisa mexer.
-        </p>
-      </div>
-
-      </div>
-      <h3 id="secBloquear" class="collapsible closed-sec" data-sec="secBloquearBody">🚫 Dias e horários <span class="arrow">▾</span></h3>
-      <div id="secBloquearBody" class="sec-body hidden-sec">
-      <p class="day-sub">Escolhe o dia aqui embaixo. Nesse dia tu pode: bloquear um horário só (toca nele), bloquear o dia todo, fechar o dia, abrir um dia que estava fechado e mudar que horas abre e fecha. Cliente não consegue marcar no que estiver bloqueado ou fechado.</p>
-      <div class="date-row" style="margin-bottom:12px">
-        <select id="blockDate" aria-label="Dia para bloquear"></select>
-      </div>
-      <div id="panelBlock"></div>
-
-      </div>
-      <h3 id="secPrecos" class="collapsible closed-sec" data-sec="secPrecosBody">💰 Preços dos serviços <span class="arrow">▾</span></h3>
-      <div id="secPrecosBody" class="sec-body hidden-sec">
-      <p class="day-sub">Muda o preço de um serviço aqui e toca em Salvar preços. O site dos clientes já mostra o preço novo. Quem já tinha marcado continua com o preço antigo.</p>
-      <div id="priceList"></div>
-      <button type="button" class="big-btn" id="priceSave" style="margin-top:10px">Salvar preços</button>
-      </div>
 
       <h3 id="secReservar" class="collapsible closed-sec" data-sec="secReservarBody">✏️ Reservar horário manualmente <span class="arrow">▾</span></h3>
       <div id="secReservarBody" class="sec-body hidden-sec">
@@ -561,6 +521,46 @@
       <div id="panelReserved" style="margin-top:12px"></div>
 
       </div>
+      <h3 id="secBloquear" class="collapsible closed-sec" data-sec="secBloquearBody">🚫 Dias e horários <span class="arrow">▾</span></h3>
+      <div id="secBloquearBody" class="sec-body hidden-sec">
+      <p class="day-sub">Escolhe o dia aqui embaixo. Nesse dia tu pode: bloquear um horário só (toca nele), bloquear o dia todo, fechar o dia, abrir um dia que estava fechado e mudar que horas abre e fecha. Cliente não consegue marcar no que estiver bloqueado ou fechado.</p>
+      <div class="date-row" style="margin-bottom:12px">
+        <select id="blockDate" aria-label="Dia para bloquear"></select>
+      </div>
+      <div id="panelBlock"></div>
+
+      </div>
+      <h3 id="secRecado" class="collapsible closed-sec" data-sec="secRecadoBody">📢 Recado pros clientes <span class="arrow">▾</span></h3>
+      <div id="secRecadoBody" class="sec-body hidden-sec">
+      <p class="day-sub"><b>1.</b> Escreve o recado do jeito que o cliente vai ler, por exemplo "Hoje só atendo até 18h".</p>
+      <div class="full">
+        <input id="noticeInput" maxlength="120" placeholder="Ex.: Hoje só atendo até 18h" style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;border-radius:14px;border:1px solid #6b5716;background:#1c1a14;color:#fff">
+        <p class="day-sub" style="margin:10px 0 6px"><b>2.</b> Fica no site até quando?</p>
+        <div class="date-row" style="margin-bottom:10px"><select id="noticeUntil" aria-label="Recado fica até">
+          <option value="0">Só hoje</option><option value="1">Até amanhã</option><option value="7">A semana toda</option><option value="sempre">Pra sempre, até tu apagar quando quiser</option>
+        </select></div>
+        <div class="reserve-row" style="margin-top:8px">
+          <p class="day-sub" style="margin:10px 0 6px"><b>3.</b> Toca em Publicar e ele aparece no topo do site na hora:</p><button type="button" id="noticeBtn">📢 Publicar recado</button>
+          <button type="button" id="noticeEdit">✏️ Editar recado atual</button>
+          <button type="button" id="noticeDel">🗑️ Apagar recado</button>
+        </div>
+        <div id="noticeNow" style="margin-top:12px;padding:14px 16px;border:1px solid #6b5716;border-radius:14px;background:#1c1a14;line-height:1.5"></div>
+        <h3 style="margin-top:16px">Recados que aparecem no topo do site</h3>
+        <p class="day-sub" style="line-height:1.9">
+        📢 <b>Teu recado</b> — o que tu publicar aqui aparece no topo do site. Pra mudar, toca em Editar; pra tirar, em Apagar.<br>
+        ⚠️ <b>Aviso da taxa de 50%</b> — fica sempre no topo do site, não precisa mexer.<br>
+        🎄 <b>Contagem do Natal e Feliz Natal</b> — aparecem sozinhos no fim de ano e somem depois do Natal, não precisa mexer.
+        </p>
+      </div>
+
+      </div>
+      <h3 id="secPrecos" class="collapsible closed-sec" data-sec="secPrecosBody">💰 Preços dos serviços <span class="arrow">▾</span></h3>
+      <div id="secPrecosBody" class="sec-body hidden-sec">
+      <p class="day-sub">Muda o preço de um serviço aqui e toca em Salvar preços. O site dos clientes já mostra o preço novo. Quem já tinha marcado continua com o preço antigo.</p>
+      <div id="priceList"></div>
+      <button type="button" class="big-btn" id="priceSave" style="margin-top:10px">Salvar preços</button>
+      </div>
+
       <h3 id="secEspera" class="collapsible closed-sec" data-sec="secEsperaBody">🕐 Lista de espera <span class="arrow">▾</span></h3>
       <div id="secEsperaBody" class="sec-body hidden-sec">
       <div id="panelWaitlist"></div>
@@ -2123,7 +2123,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797395185";
+  var MINHA_VERSAO="1797395295";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
