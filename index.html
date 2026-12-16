@@ -469,6 +469,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
       <div class="next-client" id="nextClient"></div>
 
+      <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
       <h3 id="secResumo" class="collapsible closed-sec" data-sec="secResumoBody">📋 Resumo do dia <span class="arrow">▾</span></h3><div id="secResumoBody" class="sec-body hidden-sec">
       <div class="date-row">
         <select id="panelDate" aria-label="Dia do painel"></select>
@@ -477,7 +478,6 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="stats" id="statsResumo" style="margin-top:12px"></div></div>
 
-      <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
       <h3 id="bookingsTitle" class="collapsible closed-sec" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
       <div id="secBookingsBody" class="sec-body hidden-sec"><div id="panelBookings"></div></div>
 
@@ -1372,7 +1372,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     // aguardando confirmacao (todos os dias, sem clicar dia por dia)
     var pend=DB.bookings.filter(function(b){ return b.status!=="cancelado" && b.status!=="confirmado" && slotDateTime(b.date,b.time)>=new Date(); })
       .sort(function(a,b){ return slotDateTime(a.date,a.time)-slotDateTime(b.date,b.time); });
-    $("pendTitle").textContent="⏳ Aguardando confirmação ("+pend.length+")";
+    $("pendTitle").innerHTML="⏳ Aguardando confirmação ("+pend.length+') <span class="arrow">▾</span>';
     $("panelPending").innerHTML = pend.length
       ? pend.map(function(b){
           return '<div class="booking"><div class="top"><span class="time">'+esc(b.time)+'</span>'
@@ -2156,7 +2156,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797397800";
+  var MINHA_VERSAO="1797397890";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
