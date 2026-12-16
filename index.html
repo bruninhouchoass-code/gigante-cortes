@@ -926,7 +926,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         if(allPassed){ cls+=" past"; sub="Encerrado"; }
         else if(free===0) sub='<span class="s full">Lotado</span>';
         else sub='<span class="s free">'+free+(free===1?" livre":" livres")+"</span>";
-        if(isDecDay(ds,22)) tag='<span class="tag">Quím.</span>';
+        if(isDecDay(ds,22)) tag='<span class="tag">Química</span>';
         if(isDecDay(ds,23)) tag='<span class="tag">00h</span>';
         if(isDecDay(ds,24)) tag='<span class="tag">Véspera</span>';
       }
@@ -2159,7 +2159,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797399067";
+  var MINHA_VERSAO="1797399203";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
