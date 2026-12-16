@@ -1125,8 +1125,9 @@
     try{ var v=localStorage.getItem("gc-vistos"); return v?JSON.parse(v):null; }catch(e){ return null; }
   }
   function newBookings(){
+    if(!loaded) return [];
     var seen=seenIds();
-    if(seen===null){
+    if(seen===null || (seen.length===0 && DB.bookings.length>3)){
       // primeira vez: marca os atuais como vistos, sem selo em ninguem
       try{ localStorage.setItem("gc-vistos",JSON.stringify(DB.bookings.map(function(b){return b.id;}))); }catch(e){}
       return [];
@@ -1732,7 +1733,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797382069";
+  var MINHA_VERSAO="1797382207";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
