@@ -329,11 +329,21 @@
         </div>
         <div class="dow" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
         <div class="cal" id="calendar" style="margin-top:6px"></div>
-        <p class="cal-note">
-          <b>Do dia 20 ao 31</b>: das 06:00 até meia-noite · <b>Dias 17 e 21</b> fechados · <b>Dia 22</b> só para químicas (Nevou e Luzes) ·
-          <b>Dia 24</b> véspera de Natal com horário especial · <b>Dia 25</b> fechado (Natal) · <b>Dia 31</b> igual ao 24, até 18:30 · <b>Dia 27</b> aberto (domingo) · Domingo fechado ·
-          <b>Janeiro</b>: dia 1º fechado (feriado), resto horário normal, 08:30 às 20:00.
-        </p>
+        <div class="cal-note" style="text-align:left">
+          <b>Horários de fim de ano:</b>
+          <ul style="margin:6px 0 0;padding-left:18px;line-height:1.7">
+            <li><b>17/12</b> — fechado</li>
+            <li><b>20/12</b> — das 06:00 até meia-noite</li>
+            <li><b>21/12</b> — fechado</li>
+            <li><b>22/12</b> — das 06:00 até meia-noite, só químicas (Nevou e Luzes)</li>
+            <li><b>23/12</b> — das 06:00 até meia-noite</li>
+            <li><b>24/12</b> — véspera de Natal, das 07:30 às 18:30</li>
+            <li><b>25/12</b> — fechado (Natal)</li>
+            <li><b>26 a 30/12</b> — das 06:00 até meia-noite (domingo 27/12 aberto)</li>
+            <li><b>31/12</b> — véspera de Ano Novo, das 07:30 às 18:30</li>
+            <li><b>01/01</b> — fechado (feriado); resto de janeiro horário normal, 08:30 às 20:00, domingo fechado</li>
+          </ul>
+        </div>
       </section>
     </div>
 
@@ -382,6 +392,7 @@
             </div>
           </div>
 
+          <p class="day-sub" style="margin-top:12px">🔒 Seu nome e telefone são usados só para o agendamento e para o barbeiro te avisar. Outros clientes não veem seus dados.</p>
           <button class="big-btn" type="submit" id="submitBtn">Confirmar agendamento</button>
           <button class="again" type="button" id="cancelWaitBtn" style="display:none">Voltar para agendar horário livre</button>
         </form>
@@ -389,7 +400,7 @@
 
       <section class="card" aria-label="Desmarcar horário">
         <div class="step"><span class="num">5</span><h2>Já marcou e quer desmarcar?</h2></div>
-        <p class="day-sub">Digita o mesmo telefone que você usou para marcar. Só aparecem os horários desse telefone — mais ninguém vê os seus.</p>
+        <p class="day-sub">Digite o mesmo telefone que você usou para marcar. Só aparecem os horários desse telefone — mais ninguém vê os seus.</p>
         <label class="f" for="myPhoneInput">Seu telefone (WhatsApp)</label>
         <input type="tel" id="myPhoneInput" autocomplete="tel" inputmode="tel" placeholder="(12) 99999-9999" maxlength="16">
         <button class="big-btn" type="button" id="myBookingsBtn">Ver meus horários</button>
@@ -449,7 +460,7 @@
       <div id="panelBookings"></div>
 
       <h3>Reservar horário manualmente</h3>
-      <p class="day-sub">Põe o nome da pessoa aqui. Para os clientes continua aparecendo só “Reservado”, sem nome — o nome, o telefone e o serviço ficam só neste painel.</p>
+      <p class="day-sub">Coloque o nome da pessoa aqui. Para os clientes continua aparecendo só “Reservado”, sem nome — o nome, o telefone e o serviço ficam só neste painel.</p>
       <div class="reserve-form">
         <div class="full">
           <label class="f" for="reserveName">Nome da pessoa</label>
@@ -930,7 +941,7 @@
       box.className="summary show";
       box.innerHTML="Lista de espera para <b>"+esc(fmtDate(selectedDate))+"</b>"
         +(selectedServices.length?" · <b>"+esc(svcName())+"</b>":"")
-        +". Se liberar horário, o barbeiro te chama no WhatsApp.";
+        +". Você não fica agendado ainda: se liberar horário, o barbeiro te chama no WhatsApp para confirmar. Fica de olho no celular.";
       return;
     }
     if(!selectedServices.length && !selectedTime){ box.className="summary"; box.innerHTML=""; return; }
@@ -940,7 +951,7 @@
     if(selectedTime) parts.push("às <b>"+selectedTime+"</b>");
     if(selectedPayment) parts.push("Pagamento: <b>"+esc(selectedPayment)+"</b>");
     box.className="summary show";
-    box.innerHTML=parts.join(" · ");
+    box.innerHTML="<b>Confira antes de confirmar:</b><br>"+parts.join(" · ")+(selectedServices.length?"<br>Total: <b>"+money(svcPrice())+"</b>":"");
   }
   function setMode(m){
     mode=m;
@@ -1040,7 +1051,7 @@
       lastBookingId=bookingId;
       selectedTime=null; renderAll();
       showSuccess("Horário marcado!",
-        "<b>"+esc(c.name)+"</b>, seu <b>"+esc(svc.name)+"</b> ("+money(svc.price)+") ficou marcado para <b>"+esc(fmtDate(date))+" às "+time+"</b>. Toca no botão verde para avisar o barbeiro no WhatsApp.",
+        "<b>"+esc(c.name)+"</b>, seu <b>"+esc(svc.name)+"</b> ("+money(svc.price)+") ficou <b>reservado, aguardando o barbeiro confirmar</b>, para <b>"+esc(fmtDate(date))+" às "+time+"</b>. Toca no botão verde para avisar o barbeiro no WhatsApp.",
         waLink(BARBER_WA,"Olá! Sou "+c.name+". Acabei de agendar na Giigante Cortes: "+svc.name+" ("+money(svc.price)+") no dia "+dm(date)+" ("+DOW[weekday(date)]+") às "+time+". Pagamento: "+payment+". Pode confirmar? Obrigado! (Estou ciente: se faltar sem avisar, taxa de 50%.)"));
     }).catch(function(){
       // banco fora do ar: o cliente não fica travado, confirma direto no WhatsApp
@@ -1630,7 +1641,7 @@
     if(!time){ toast("Não tem horário livre nesse dia para reservar."); return; }
     if(slotDateTime(panelDate,time).getTime()<=Date.now()){ toast("Esse horário já passou. Escolhe outro."); renderPanel(); return; }
     if(name.length<2){
-      toast("Põe o nome da pessoa para reservar o horário.");
+      toast("Coloque o nome da pessoa para reservar o horário.");
       $("reserveName").focus();
       return;
     }
@@ -1779,7 +1790,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797385938";
+  var MINHA_VERSAO="1797386540";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
