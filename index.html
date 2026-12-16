@@ -595,7 +595,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     {name:"Corte Navalhado + Barba", price:50, note:"", chem:false, badge:"MAIS PEDIDO"},
     {name:"Corte Navalhado", price:35, note:"com sobrancelha", chem:false, badge:"MAIS PEDIDO"},
     {name:"Corte Navalhado", price:30, note:"sem sobrancelha", chem:false, badge:"MAIS PEDIDO"},
-    {name:"Corte simples (máquina inteira ou só na tesoura)", price:25, note:"", chem:false},
+    {name:"Corte simples", price:25, note:"máquina inteira ou só na tesoura", chem:false},
     {name:"Barba", price:20, note:"", chem:false},
     {name:"Sobrancelha", price:10, note:"", chem:false},
     {name:"Pezinho", price:10, note:"", chem:false},
@@ -2158,7 +2158,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797398620";
+  var MINHA_VERSAO="1797398674";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
