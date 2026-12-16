@@ -318,6 +318,7 @@
     </div>
     <div class="banner" id="banner" role="alert"></div>
         <div class="banner show info">⚠️ Recado do barbeiro: no fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.</div>
+        <button type="button" class="banner show info" id="nextSlotBanner" style="display:none;width:100%;cursor:pointer;font:inherit"></button>
         <div class="banner show info" id="countdownBanner" style="display:none"></div>
         <div class="banner show info" id="natalBanner" style="display:none"></div>
   </header>
@@ -825,7 +826,7 @@
         var pos=selectedServices.indexOf(idx);
         if(pos>=0) selectedServices.splice(pos,1); else selectedServices.push(idx);
         selectedServices.sort(function(a,b){return a-b;});
-        renderServices(); renderSummary();
+        renderServices(); renderSummary(); renderNextSlot();
       });
     }
   }
@@ -1530,6 +1531,43 @@
 
   /* ---------- carregar / atualizar ---------- */
 
+
+  var nextSlotInfo=null;
+  function renderNextSlot(){
+    var el=$("nextSlotBanner"); if(!el) return;
+    if(!loaded){ el.style.display="none"; nextSlotInfo=null; return; }
+    var chemSel = selectedServices.length && selectedServices.every(function(i){return SERVICES[i].chem;});
+    var start=new Date(todayStr()+"T12:00:00");
+    nextSlotInfo=null;
+    for(var d=0; d<45 && !nextSlotInfo; d++){
+      var dt=new Date(start.getTime()+d*86400000);
+      var ds=dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());
+      if(isClosed(ds) || isDayBlocked(ds)) continue;
+      if(isDecDay(ds,22) && !chemSel) continue;
+      var slots=slotsFor(ds);
+      for(var s=0;s<slots.length;s++){
+        var t=slots[s];
+        if(t==="ALMOCO") continue;
+        if(slotDateTime(ds,t).getTime()<=Date.now()) continue;
+        if(isTaken(ds,t) || isBlocked(ds,t)) continue;
+        nextSlotInfo={date:ds,time:t};
+        break;
+      }
+    }
+    el.style.display="";
+    if(!nextSlotInfo){
+      el.innerHTML="😔 Sem vagas no momento — toca aqui pra entrar na lista de espera";
+      return;
+    }
+    var when;
+    if(nextSlotInfo.date===todayStr()) when="hoje";
+    else {
+      var tom=new Date(start.getTime()+86400000);
+      var tomStr=tom.getFullYear()+"-"+pad(tom.getMonth()+1)+"-"+pad(tom.getDate());
+      when = nextSlotInfo.date===tomStr ? "amanhã" : DOW[weekday(nextSlotInfo.date)];
+    }
+    el.innerHTML="✂️ <b>Próxima vaga: "+when+", "+dm(nextSlotInfo.date)+", "+nextSlotInfo.time+"</b> — toca pra marcar";
+  }
   function renderCountdown(){
     var el=$("countdownBanner"); if(!el) return;
     var today=todayStr();
@@ -1609,7 +1647,7 @@
     }
   }
   function renderAll(){
-    renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel(); renderCountdown(); renderNatal(); renderReviews(); if(unlocked) renderPanelReviews();
+    renderServices(); renderCalendar(); renderTimes(); renderSummary(); renderMyBookings(); renderPanel(); renderNextSlot(); renderCountdown(); renderNatal(); renderReviews(); if(unlocked) renderPanelReviews();
   }
   function load(showOk,attempt){
     attempt=attempt||1;
@@ -1656,6 +1694,19 @@
     });
   }
   $("bookForm").addEventListener("submit",submitBooking);
+
+  $("nextSlotBanner").addEventListener("click",function(){
+    if(nextSlotInfo){
+      selectedDate=nextSlotInfo.date; selectedTime=nextSlotInfo.time;
+      if(mode==="waitlist") setMode("booking");
+      renderCalendar(); renderTimes(); renderSummary();
+      $("formCard").scrollIntoView({behavior:"smooth",block:"center"});
+      toast("Dia e horário já escolhidos ✓ Agora põe teu nome e telefone.");
+    } else {
+      setMode("waitlist");
+      $("formCard").scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  });
   $("waitBtn").addEventListener("click",function(){ startWaitlist(null); });
   $("cancelWaitBtn").addEventListener("click",function(){ setMode("booking"); formError(""); });
   $("againBtn").addEventListener("click",function(){
@@ -1858,7 +1909,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797387428";
+  var MINHA_VERSAO="1797388492";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
