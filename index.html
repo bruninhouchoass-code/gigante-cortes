@@ -317,7 +317,7 @@
         <div class="cal" id="calendar" style="margin-top:6px"></div>
         <p class="cal-note">
           <b>Do dia 20 ao 31</b>: das 06:00 até meia-noite · <b>Dias 17 e 21</b> fechados · <b>Dia 22</b> só para químicas (Nevou e Luzes) ·
-          <b>Dia 24</b> véspera de Natal com horário especial · <b>Dia 25</b> fechado (Natal) · <b>Dia 27</b> aberto (domingo) · Domingo fechado ·
+          <b>Dia 24</b> véspera de Natal com horário especial · <b>Dia 25</b> fechado (Natal) · <b>Dia 31</b> igual ao 24, até 18:30 · <b>Dia 27</b> aberto (domingo) · Domingo fechado ·
           <b>Janeiro</b>: dia 1º fechado (feriado), resto horário normal, 08:30 às 20:00.
         </p>
       </section>
@@ -555,7 +555,7 @@
     if(isPastDay(ds)) return []; // dia que já passou não tem mais horário
     if(isClosed(ds)) return []; // domingo e dias fechados
     if(isDecDay(ds,23) || isDecDay(ds,30)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
-    if(isDecDay(ds,24)) return ["07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","ALMOCO","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"];
+    if(isDecDay(ds,24) || isDecDay(ds,31)) return ["07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","ALMOCO","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"];
     if(ds>="2026-12-20" && ds<="2026-12-31" && !isDecDay(ds,24) && !isDecDay(ds,25)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
     return rangeSlots(8,30,20,0);
   }
@@ -1580,7 +1580,7 @@
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797380843";
+  var MINHA_VERSAO="1797380873";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
