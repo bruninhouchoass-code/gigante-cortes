@@ -588,6 +588,36 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   // banco Firebase (grátis, plano Spark) na conta Google do Bruno;
   // o endereço fica visível no código da página, igual ao banco anterior ficava
   var API = "https://gigante-cortes-default-rtdb.firebaseio.com/agenda.json";
+  // contador de visitas do site (pedido do Bruno 17/12/2026): conta 1x por
+  // abertura no link dos clientes; no painel (?painel=1) só mostra o número
+  var VISITAS_API = "https://gigante-cortes-default-rtdb.firebaseio.com/visitas.json";
+  var VISITAS = {total:null, hoje:null};
+  function visitasHtml(){
+    if(VISITAS.total===null) return "";
+    return '<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">👀 Visitas ao site: '+VISITAS.total+" no total · "+VISITAS.hoje+" hoje</div></div>";
+  }
+  function contarVisita(){
+    try{
+      var painel = new URLSearchParams(location.search).has("painel");
+      var jaContou = false;
+      try{ jaContou = sessionStorage.getItem("gc-visita")==="1"; }catch(e){}
+      fetch(VISITAS_API).then(function(r){ return r.json(); }).then(function(v){
+        v = v || {};
+        v.total = Number(v.total) || 0;
+        v.dias = v.dias || {};
+        var hoje = todayStr();
+        v.dias[hoje] = Number(v.dias[hoje]) || 0;
+        if(!painel && !jaContou){
+          v.total++; v.dias[hoje]++;
+          try{ sessionStorage.setItem("gc-visita","1"); }catch(e){}
+          fetch(VISITAS_API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)}).catch(function(){});
+        }
+        VISITAS.total = v.total;
+        VISITAS.hoje = v.dias[hoje];
+        if(unlocked) renderPanel();
+      }).catch(function(){});
+    }catch(e){}
+  }
   var BARBER_WA = "5512997442379";
   var PANEL_HASH = "c6f9cb331752770ff615730bb21940628f355289185ecff3813281b93eb75acd";
 
@@ -1368,7 +1398,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     $("statsResumo").innerHTML=
       '<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Essa semana: '+weekList.length+" cliente"+(weekList.length===1?"":"s")+" · "+money(sumPrice(weekList))+'</div></div>'
       +'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:17px">Esse mês: '+monthList.length+" cliente"+(monthList.length===1?"":"s")+" · "+money(sumPrice(monthList))+'</div></div>'
-      +(topSvc?'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:14px;opacity:.85">Relatório do mês: mais pedido '+esc(topSvc)+" ("+svcCount[topSvc]+"x) · média "+money(media)+" por cliente"+(payTxt?" · pagamento: "+esc(payTxt):"")+'</div></div>':"");
+      +(topSvc?'<div class="stat" style="grid-column:1/-1;text-align:left"><div class="v" style="font-size:14px;opacity:.85">Relatório do mês: mais pedido '+esc(topSvc)+" ("+svcCount[topSvc]+"x) · média "+money(media)+" por cliente"+(payTxt?" · pagamento: "+esc(payTxt):"")+'</div></div>':"")
+      +visitasHtml();
 
     // aguardando confirmacao (todos os dias, sem clicar dia por dia)
     var pend=DB.bookings.filter(function(b){ return b.status!=="cancelado" && b.status!=="confirmado" && slotDateTime(b.date,b.time)>=new Date(); })
@@ -2140,6 +2171,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   // mostra calendário e horários na hora; agendamentos carregam em segundo plano
   renderAll();
   load(false);
+  contarVisita();
   // sem atualização automática do banco: só carrega ao abrir a página, no
   // botão Atualizar e confere de novo na hora de agendar (pedido do Bruno
   // 14/12/2026, para não ficar gastando pedido à toa com gente entrando)
@@ -2167,7 +2199,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797399691";
+  var MINHA_VERSAO="1797537399";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
