@@ -354,19 +354,19 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         </div>
         <div class="dow" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
         <div class="cal" id="calendar" style="margin-top:6px"></div>
-        <div class="cal-note" style="text-align:left">
+        <div class="cal-note" id="fimAnoBox" style="text-align:left">
           <b>Horários de fim de ano:</b>
           <ul style="margin:6px 0 0;padding-left:18px;line-height:1.7">
-            <li><b>17/12</b> — fechado</li>
-            <li><b>20/12</b> — das 06:00 até meia-noite</li>
-            <li><b>21/12</b> — fechado</li>
-            <li><b>22/12</b> — das 06:00 até meia-noite, só químicas (Nevou e Luzes), de hora em hora</li>
-            <li><b>23/12</b> — das 06:00 até meia-noite</li>
-            <li><b>24/12</b> — véspera de Natal, das 07:30 às 18:30</li>
-            <li><b>25/12</b> — fechado (Natal)</li>
-            <li><b>26 a 30/12</b> — das 06:00 até meia-noite (domingo 27/12 aberto)</li>
-            <li><b>31/12</b> — véspera de Ano Novo, das 07:30 às 18:30</li>
-            <li><b>01/01</b> — fechado (feriado); resto de janeiro horário normal, 08:30 às 20:00, domingo fechado</li>
+            <li data-ate="2026-12-17"><b>17/12</b> — fechado</li>
+            <li data-ate="2026-12-20"><b>20/12</b> — das 06:00 até meia-noite</li>
+            <li data-ate="2026-12-21"><b>21/12</b> — fechado</li>
+            <li data-ate="2026-12-22"><b>22/12</b> — das 06:00 até meia-noite, só químicas (Nevou e Luzes), de hora em hora</li>
+            <li data-ate="2026-12-23"><b>23/12</b> — das 06:00 até meia-noite</li>
+            <li data-ate="2026-12-24"><b>24/12</b> — véspera de Natal, das 07:30 às 18:30</li>
+            <li data-ate="2026-12-25"><b>25/12</b> — fechado (Natal)</li>
+            <li data-ate="2026-12-30"><b>26 a 30/12</b> — das 06:00 até meia-noite (domingo 27/12 aberto)</li>
+            <li data-ate="2026-12-31"><b>31/12</b> — véspera de Ano Novo, das 07:30 às 18:30</li>
+            <li data-ate="2027-01-01"><b>01/01</b> — fechado (feriado); resto de janeiro horário normal, 08:30 às 20:00, domingo fechado</li>
           </ul>
         </div>
       </section>
@@ -2171,6 +2171,18 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   }catch(e){}
 
   // mostra calendário e horários na hora; agendamentos carregam em segundo plano
+  // horarios de fim de ano automaticos (pedido do Bruno 18/12/2026):
+  // dia que ja passou some da lista sozinho; depois do 01/01 some o bloco todo
+  (function(){
+    var box=$("fimAnoBox"); if(!box) return;
+    var hoje=todayStr(), visiveis=0;
+    var itens=box.querySelectorAll("li[data-ate]");
+    for(var i=0;i<itens.length;i++){
+      if(itens[i].getAttribute("data-ate")<hoje) itens[i].style.display="none";
+      else visiveis++;
+    }
+    if(!visiveis) box.style.display="none";
+  })();
   renderAll();
   load(false);
   contarVisita();
@@ -2201,7 +2213,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797619304";
+  var MINHA_VERSAO="1797620598";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
