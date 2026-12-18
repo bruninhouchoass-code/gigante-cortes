@@ -781,6 +781,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     if(isDecDay(ds,23) || isDecDay(ds,30)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
     if(isDecDay(ds,24) || isDecDay(ds,31)) return ["07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","ALMOCO","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"];
     if(ds>="2026-12-20" && ds<="2026-12-31" && !isDecDay(ds,24) && !isDecDay(ds,25)) return ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","ALMOCO","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"];
+    if(ds==="2026-12-19") return ["08:30","09:00","09:30","10:00","10:30","11:00","11:30","ALMOCO","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00"];
     return rangeSlots(8,30,20,0);
   }
   function isTaken(ds,time,db){
@@ -2297,7 +2298,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797629811";
+  var MINHA_VERSAO="1797631659";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
