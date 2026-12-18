@@ -285,6 +285,7 @@
   .pisca i:nth-child(4n+2){background:radial-gradient(circle at 35% 35%,#fff3c4,#fc3 60%);box-shadow:0 0 12px 3px rgba(255,204,51,.75);animation-delay:.3s}
   .pisca i:nth-child(4n+3){background:radial-gradient(circle at 35% 35%,#d9ffd9,#3c5 60%);box-shadow:0 0 12px 3px rgba(51,204,85,.75);animation-delay:.6s}
   .pisca i:nth-child(4n+4){background:radial-gradient(circle at 35% 35%,#d9ecff,#39f 60%);box-shadow:0 0 12px 3px rgba(51,153,255,.75);animation-delay:.9s}
+  @keyframes pulsaVaga{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
   @keyframes pisca{from{opacity:.3;filter:brightness(.7)}to{opacity:1;filter:brightness(1.25)}}
 
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
@@ -328,11 +329,11 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <a class="chip" href="https://www.google.com/maps/search/?api=1&query=Rua+9+de+Julho%2C+24+-+Vila+C%C3%A9lia%2C+Piquete+-+SP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg><span class="lbl">Como chegar</span><span class="sub">Rua 9 de Julho, nº 24 — Vila Célia, Piquete-SP</span></a>
     </div>
     <div class="banner" id="banner" role="alert"></div>
+        <button type="button" class="banner show" id="nextSlotBanner" style="display:none;width:100%;cursor:pointer;font:inherit;background:linear-gradient(135deg,#22c55e,#16a34a);color:#04150a;font-size:19px;font-weight:900;border:2px solid #86efac;box-shadow:0 0 22px rgba(34,197,94,.55);animation:pulsaVaga 1.6s ease-in-out infinite"></button>
         <div class="banner info" id="noticeBanner"></div>
         <div class="banner show info" id="taxaBanner">⚠️ Recado do barbeiro: no fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.</div>
         <div class="banner show info" id="countdownBanner" style="display:none"></div>
         <div class="banner show info" id="natalBanner" style="display:none"></div>
-        <button type="button" class="banner show info" id="nextSlotBanner" style="display:none;width:100%;cursor:pointer;font:inherit"></button>
   </header>
 
   <main class="grid">
@@ -1823,7 +1824,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       var tomStr=tom.getFullYear()+"-"+pad(tom.getMonth()+1)+"-"+pad(tom.getDate());
       when = nextSlotInfo.date===tomStr ? "amanhã" : DOW[weekday(nextSlotInfo.date)];
     }
-    el.innerHTML="✂️ <b>Próxima vaga: "+when+", "+dm(nextSlotInfo.date)+", "+nextSlotInfo.time+"</b> — toca pra marcar";
+    el.innerHTML="🔥 CORRE! Próxima vaga: "+when+", "+dm(nextSlotInfo.date)+" às "+nextSlotInfo.time+" ✂️<br>👉 TOCA AQUI PRA MARCAR 👈";
   }
   function renderCountdown(){
     var el=$("countdownBanner"); if(!el) return;
@@ -2199,7 +2200,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797537399";
+  var MINHA_VERSAO="1797596427";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
