@@ -336,7 +336,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     <h1>GIIGANTE <span class="gold">CORTES</span></h1>
     <p class="slogan">Sua melhor versão começa aqui!</p>
     <div class="divisor" aria-hidden="true"><span class="losango"></span></div>
-        <button type="button" class="banner show" id="nextSlotBanner" style="display:none;width:100%;cursor:pointer;font:inherit;background:linear-gradient(110deg,#171106 25%,#4a3507 45%,#8a6414 50%,#4a3507 55%,#171106 75%);background-size:220% 100%;color:#f5c95c;text-shadow:0 1px 6px rgba(0,0,0,.8);font-size:19px;font-weight:900;border:2px solid #e3aa2e;border-radius:14px;animation:pulsaVaga 1.6s ease-in-out infinite,brilhoVaga 2.4s linear infinite"></button>
+        <button type="button" class="banner show" id="nextSlotBanner" style="display:none;width:100%;cursor:pointer;font:inherit;background:linear-gradient(110deg,#171106 25%,#4a3507 45%,#8a6414 50%,#4a3507 55%,#171106 75%);background-size:220% 100%;color:#f5c95c;text-shadow:0 1px 6px rgba(0,0,0,.8);font-size:15.5px;font-weight:900;line-height:1.35;padding:10px 12px;margin:8px 0;border:2px solid #e3aa2e;border-radius:14px;animation:pulsaVaga 1.6s ease-in-out infinite,brilhoVaga 2.4s linear infinite"></button>
     <div class="contact-row">
       <a class="chip" href="https://wa.me/5512997442379" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.8 7.6c.3-.7 1.3-.7 1.6 0l.5 1.3c.1.4 0 .8-.3 1.1.6 1.2 1.6 2.2 2.8 2.8.3-.3.7-.4 1.1-.3l1.3.5c.7.3.7 1.3 0 1.6-3.9 1.8-9-3.3-7.2-7.2z" fill="#c9a227" stroke="none"/></svg><span class="lbl">WhatsApp</span><span class="sub">(12) 99744-2379</span></a>
       <a class="chip" href="https://www.instagram.com/giigantecortes/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2" fill="#c9a227" stroke="none"/></svg><span class="lbl">Instagram</span><span class="sub">@giigantecortes</span></a>
@@ -1842,7 +1842,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       var tomStr=tom.getFullYear()+"-"+pad(tom.getMonth()+1)+"-"+pad(tom.getDate());
       when = nextSlotInfo.date===tomStr ? "amanhã" : DOW[weekday(nextSlotInfo.date)];
     }
-    el.innerHTML="🔥 CORRE! Próxima vaga: "+when+", "+dm(nextSlotInfo.date)+" às "+nextSlotInfo.time+" ✂️<br>👉 TOCA AQUI PRA MARCAR 👈";
+    el.innerHTML="🔥 CORRE! Próxima vaga "+when+" "+dm(nextSlotInfo.date)+" às "+nextSlotInfo.time+" ✂️<br><span style=\"font-size:13px;letter-spacing:.04em\">👉 TOCA AQUI PRA MARCAR 👈</span>";
   }
   function renderCountdown(){
     var el=$("countdownBanner"); if(!el) return;
@@ -2243,7 +2243,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797627901";
+  var MINHA_VERSAO="1797628091";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
