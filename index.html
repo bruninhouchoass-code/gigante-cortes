@@ -312,7 +312,9 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
   .day.today{border-color:var(--gold);background:linear-gradient(160deg,#3a2c08,#171106);box-shadow:0 0 14px rgba(227,170,46,.5)}
   .day.today .d{color:var(--gold2)}
-  .slot:not(:disabled){border-color:#2f6b3a;background:#12240f}
+  .slot.free{border-color:#2f6b3a;background:#12240f}
+  .slot.taken{border-color:#4a2b2b;background:#1e1416}
+  .slot.sel{border-color:var(--gold);background:var(--gold);color:#171205}
   .slot:disabled{opacity:.45}
 
   .contact-row{grid-template-columns:repeat(4,1fr)!important}
@@ -2241,7 +2243,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797627700";
+  var MINHA_VERSAO="1797627901";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
