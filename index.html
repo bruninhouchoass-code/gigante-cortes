@@ -1083,7 +1083,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       var cab="";
       if(t!=="ALMOCO"){
         var hh=parseInt(t.split(":")[0],10);
-        var per=hh===0?"🌙 Madrugada":(hh<12?"☀️ Manhã":(hh<18?"🌤️ Tarde":"🌙 Noite"));
+        var per=hh===0?"🌙 Madrugada":(hh<=12?"☀️ Manhã":(hh<18?"🌤️ Tarde":"🌙 Noite"));
         if(per!==periodoAtual){periodoAtual=per;cab='<div class="periodo">'+per+'</div>';}
       }
       if(t==="ALMOCO"){
@@ -2299,7 +2299,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797643277";
+  var MINHA_VERSAO="1797643490";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
