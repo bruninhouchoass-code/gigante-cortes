@@ -413,7 +413,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           <b>Horários de fim de ano:</b>
           <ul style="margin:6px 0 0;padding-left:18px;line-height:1.7">
             <li data-ate="2026-12-17"><b>17/12</b> — fechado</li>
-            <li data-ate="2026-12-20"><b>20/12</b> — das 06:00 até meia-noite</li>
+            <li data-ate="2026-12-20"><b>20/12</b> — fechado (domingo)</li>
             <li data-ate="2026-12-21"><b>21/12</b> — fechado</li>
             <li data-ate="2026-12-22"><b>22/12</b> — das 06:00 até meia-noite, só químicas (Nevou e Luzes), de hora em hora</li>
             <li data-ate="2026-12-23"><b>23/12</b> — das 06:00 até 01:00 da manhã</li>
@@ -2338,7 +2338,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797801913";
+  var MINHA_VERSAO="1797802095";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
