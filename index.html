@@ -299,7 +299,7 @@
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
   .modal-bg.show{display:flex}
   .modal{background:var(--card,#17171c);border:1px solid rgba(201,162,39,.5);border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
-  .modal p{font-size:17px;line-height:1.5;margin:0 0 18px;color:var(--text)}
+  .modal p{font-size:17px;line-height:1.5;margin:0 0 18px;color:var(--text);white-space:pre-line;text-align:left}
   .modal .row{display:flex;gap:10px}
   .modal button{flex:1;padding:13px 8px;border-radius:12px;border:1px solid rgba(201,162,39,.55);background:transparent;color:var(--text);font-size:15px;font-weight:700;cursor:pointer}
   .modal button.primary{background:var(--gold,#c9a227);color:#111;border-color:var(--gold,#c9a227)}
@@ -384,6 +384,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <a class="chip" href="https://www.google.com/maps/search/?api=1&query=Rua+9+de+Julho%2C+24+-+Vila+C%C3%A9lia%2C+Piquete+-+SP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg><span class="lbl">Como chegar</span><span class="sub">Rua 9 de Julho, nº 24 — Vila Célia, Piquete-SP</span></a>
     </div>
     <button type="button" id="shareBtn" style="display:block;width:100%;max-width:760px;margin:8px auto 0;padding:9px 14px;border-radius:16px;border:2px solid #e3aa2e;background:linear-gradient(110deg,#171106,#2c1f06);color:#f5c95c;font:inherit;font-size:14px;font-weight:800;cursor:pointer">📤 Compartilhar a agenda com um amigo</button>
+    <button type="button" id="installBtn" style="display:block;width:100%;max-width:760px;margin:8px auto 0;padding:9px 14px;border-radius:16px;border:2px solid #e3aa2e;background:linear-gradient(110deg,#171106,#2c1f06);color:#f5c95c;font:inherit;font-size:14px;font-weight:800;cursor:pointer">📱 Baixar o aplicativo no celular</button>
     <div class="banner" id="banner" role="alert"></div>
         <div class="banner info" id="noticeBanner"></div>
         <div class="banner show info" id="taxaBanner">⚠️ Recado do barbeiro: no fim de ano, quem faltar sem avisar paga uma taxa de 50% do valor do serviço.</div>
@@ -415,7 +416,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             <li data-ate="2026-12-20"><b>20/12</b> — das 06:00 até meia-noite</li>
             <li data-ate="2026-12-21"><b>21/12</b> — fechado</li>
             <li data-ate="2026-12-22"><b>22/12</b> — das 06:00 até meia-noite, só químicas (Nevou e Luzes), de hora em hora</li>
-            <li data-ate="2026-12-23"><b>23/12</b> — das 06:00 até meia-noite</li>
+            <li data-ate="2026-12-23"><b>23/12</b> — das 06:00 até 01:00 da manhã</li>
             <li data-ate="2026-12-24"><b>24/12</b> — véspera de Natal, das 07:30 às 18:30</li>
             <li data-ate="2026-12-25"><b>25/12</b> — fechado (Natal)</li>
             <li data-ate="2026-12-27"><b>26 e 27/12</b> — das 06:00 até meia-noite (domingo 27/12 aberto)</li>
@@ -2235,6 +2236,37 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       toast("Link da agenda: "+link);
     }
   });
+  // baixar o aplicativo (ideia de cliente, Bruno aprovou 20/12/2026):
+  // Android com instalacao direta usa a tela do Chrome; senao mostra o passo a passo
+  var deferredInstall=null;
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferredInstall=e; });
+  (function(){
+    var btn=$("installBtn"); if(!btn) return;
+    var jaApp=(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
+    if(jaApp){ btn.style.display="none"; return; }
+    btn.addEventListener("click",function(){
+      if(deferredInstall){
+        deferredInstall.prompt();
+        deferredInstall.userChoice.then(function(r){
+          if(r && r.outcome==="accepted") toast("Aplicativo baixando ✓ O ícone vai aparecer na tua tela inicial");
+          deferredInstall=null;
+        }).catch(function(){ deferredInstall=null; });
+        return;
+      }
+      var ua=navigator.userAgent||"";
+      var ios=/iPhone|iPad|iPod/i.test(ua);
+      var android=/Android/i.test(ua);
+      var texto;
+      if(ios){
+        texto="📱 Pra baixar o aplicativo no iPhone:\n\n1. Toca no botão Compartilhar aqui embaixo no Safari (o quadradinho com a seta pra cima ⬆️)\n2. Desce a lista e toca em “Adicionar à Tela de Início”\n3. Toca em “Adicionar”\n\nPronto! O ícone da Giigante Cortes fica na tua tela inicial, igual aplicativo. Depois é só tocar nele pra marcar, sem precisar do link ✓";
+      }else if(android){
+        texto="📱 Pra baixar o aplicativo no Android:\n\n1. Toca nos três pontinhos ⋮ lá em cima no Chrome\n2. Toca em “Adicionar à tela inicial” ou “Instalar app”\n3. Toca em “Instalar” pra confirmar\n\nPronto! O ícone da Giigante Cortes fica na tua tela inicial, igual aplicativo. Depois é só tocar nele pra marcar, sem precisar do link ✓";
+      }else{
+        texto="📱 Pra baixar o aplicativo:\n\nAbre esse site no navegador do teu celular e toca de novo aqui em “Baixar o aplicativo”.\n\nAí eu te mostro o passo a passo certinho do teu aparelho. O ícone fica na tela inicial, igual aplicativo, e tu marca sem precisar do link ✓";
+      }
+      confirmarNaPagina(texto,"Entendi ✓","Fechar","primary",function(){});
+    });
+  })();
   $("pixBtn").addEventListener("click",function(){
     var key="12997442379";
     function done(){ $("pixCopyLbl").textContent="Copiado ✓"; toast("Pix copiado: (12) 99744-2379"); 
@@ -2311,7 +2343,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797796615";
+  var MINHA_VERSAO="1797796617";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
