@@ -445,6 +445,10 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           <div class="ok">✓</div>
           <h3 id="successTitle">Horário marcado!</h3>
           <p id="successText"></p>
+          <div id="successPix" style="display:none;margin:0 0 14px;padding:14px;border:1px solid rgba(201,162,39,.6);border-radius:14px;background:rgba(201,162,39,.08)">
+            <p style="margin:0 0 10px"><b style="color:var(--gold2)">Vai pagar no Pix?</b><br><span id="successPixText"></span></p>
+            <button class="again" type="button" id="successPixBtn" style="margin:0">📋 Copiar Pix: (12) 99744-2379</button>
+          </div>
           <a class="wa-btn" id="waConfirm" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
           <button class="again" type="button" id="againBtn">Marcar outro horário</button>
           <button class="again danger-btn" type="button" id="cancelSuccessBtn" style="display:none">Cancelar este agendamento</button>
@@ -1294,7 +1298,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       selectedTime=null; renderAll();
       showSuccess("Horário marcado!",
         "<b>"+esc(c.name)+"</b>, seu <b>"+esc(svc.name)+"</b> ("+money(svc.price)+") ficou <b>reservado, aguardando o barbeiro confirmar</b>, para <b>"+esc(fmtDate(date))+" às "+time+"</b>. Toca no botão verde para avisar o barbeiro no WhatsApp.",
-        waLink(BARBER_WA,"Olá! Sou "+c.name+". Acabei de agendar na Giigante Cortes: "+svc.name+" ("+money(svc.price)+") no dia "+dm(date)+" ("+DOW[weekday(date)]+") às "+time+". Pagamento: "+payment+". Pode confirmar? Obrigado! (Estou ciente: se faltar sem avisar, taxa de 50%.)"));
+        waLink(BARBER_WA,"Olá! Sou "+c.name+". Acabei de agendar na Giigante Cortes: "+svc.name+" ("+money(svc.price)+") no dia "+dm(date)+" ("+DOW[weekday(date)]+") às "+time+". Pagamento: "+payment+". Pode confirmar? Obrigado! (Estou ciente: se faltar sem avisar, taxa de 50%.)"),
+        payment==="Pix" ? svc.price : null);
     }).catch(function(){
       // banco fora do ar: o cliente não fica travado, confirma direto no WhatsApp
       lastBookingId=null;
@@ -1310,10 +1315,16 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     if(on && label) b.textContent=label;
     if(!on) b.textContent = mode==="waitlist" ? "Entrar na lista de espera" : "Confirmar agendamento";
   }
-  function showSuccess(title,html,wa){
+  function showSuccess(title,html,wa,pixValor){
     $("successTitle").textContent=title;
     $("successText").innerHTML=html;
     $("waConfirm").href=wa;
+    // Pix copia e cola na tela de sucesso (Bruno 20/12/2026, item 9)
+    var pixBox=$("successPix");
+    if(pixBox){
+      pixBox.style.display = pixValor ? "" : "none";
+      if(pixValor) $("successPixText").textContent="Copia a chave aqui embaixo e paga "+money(pixValor)+" agora, ou paga lá na barbearia. Como preferir.";
+    }
     // o botão de cancelar só aparece quando há um agendamento recém-criado para cancelar
     $("cancelSuccessBtn").style.display = lastBookingId ? "" : "none";
     $("bookForm").style.display="none";
@@ -2188,6 +2199,17 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   });
   $("waitBtn").addEventListener("click",function(){ startWaitlist(null); });
   $("cancelWaitBtn").addEventListener("click",function(){ setMode("booking"); formError(""); });
+  var spb=$("successPixBtn");
+  if(spb) spb.addEventListener("click",function(){
+    function done(){ spb.textContent="Pix copiado ✓"; toast("Pix copiado: (12) 99744-2379"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText("12997442379").then(done).catch(function(){ toast("Pix: (12) 99744-2379"); });
+    }else{
+      var ta=document.createElement("textarea"); ta.value="12997442379"; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Pix: (12) 99744-2379"); }
+      document.body.removeChild(ta);
+    }
+  });
   $("againBtn").addEventListener("click",function(){
     lastBookingId=null;
     $("successBox").classList.remove("show");
@@ -2502,7 +2524,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802099";
+  var MINHA_VERSAO="1797802100";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
