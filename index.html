@@ -527,12 +527,16 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
       <div class="next-client" id="nextClient"></div>
 
-      <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
-      <h3 id="secResumo" class="collapsible closed-sec" data-sec="secResumoBody">📋 Resumo do dia <span class="arrow">▾</span></h3><div id="secResumoBody" class="sec-body hidden-sec">
-      <div class="date-row">
+      <p class="day-sub" style="margin:4px 0 8px"><b>📅 Ver agenda do dia:</b> toca nas setinhas ou escolhe o dia aqui — muda o resumo e os agendamentos juntos.</p>
+      <div class="date-row" style="margin-bottom:14px">
+        <button class="refresh" type="button" id="panelPrevDay" aria-label="Dia anterior">◀</button>
         <select id="panelDate" aria-label="Dia do painel"></select>
+        <button class="refresh" type="button" id="panelNextDay" aria-label="Próximo dia">▶</button>
         <button class="refresh" type="button" id="panelRefresh">↻ Atualizar</button>
       </div>
+
+      <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
+      <h3 id="secResumo" class="collapsible closed-sec" data-sec="secResumoBody">📋 Resumo do dia <span class="arrow">▾</span></h3><div id="secResumoBody" class="sec-body hidden-sec">
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="stats" id="statsResumo" style="margin-top:12px"></div></div>
 
@@ -2099,6 +2103,15 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   $("refreshBtn").addEventListener("click",function(){ load(true); });
   $("panelRefresh").addEventListener("click",function(){ load(true); });
   $("panelDate").addEventListener("change",function(){ panelDate=this.value; renderPanel(); });
+  function shiftPanelDay(delta){
+    var parts=panelDate.split("-"), d=new Date(+parts[0],+parts[1]-1,+parts[2]);
+    d.setDate(d.getDate()+delta);
+    var ds=dateStr(d.getFullYear(),d.getMonth()+1,d.getDate());
+    if(ds<"2026-12-11" || ds>"2027-01-31") return;
+    panelDate=ds; renderPanel();
+  }
+  $("panelPrevDay").addEventListener("click",function(){ shiftPanelDay(-1); });
+  $("panelNextDay").addEventListener("click",function(){ shiftPanelDay(1); });
   $("blockDate").addEventListener("change",function(){ panelDate=this.value; renderPanel(); });
   // serviços do agendamento manual (preenche uma vez, sem apagar a escolha)
   $("reserveService").innerHTML='<option value="">Não informado</option>'
@@ -2299,7 +2312,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797643490";
+  var MINHA_VERSAO="1797774100";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
