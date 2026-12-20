@@ -400,7 +400,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       </section>
 
       <section class="card" aria-label="Escolha o dia">
-        <div class="step"><span class="num">2</span><h2>Escolha o dia</h2><span class="hint">Dez/2026 e Jan/2027</span></div>
+        <div class="step"><span class="num">2</span><h2>Escolha o dia</h2><span class="hint">toca nas setinhas pros próximos meses</span></div>
         <div class="cal-head">
           <button class="refresh" type="button" id="calPrevBtn" aria-label="Mês anterior">‹</button>
           <span class="month" id="calMonthLbl">DEZEMBRO 2026</span>
@@ -542,6 +542,13 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         <button class="refresh" type="button" id="panelRefresh">↻ Atualizar</button>
       </div>
       <div id="secBookingsBody" class="sec-body"><div id="panelBookings"></div></div>
+
+      <h3 id="secBusca" class="collapsible closed-sec" data-sec="secBuscaBody">🔎 Buscar cliente <span class="arrow">▾</span></h3>
+      <div id="secBuscaBody" class="sec-body hidden-sec">
+      <p class="day-sub">Escreve o nome ou o telefone do cliente aqui embaixo. Aparece quantas vezes ele já veio, quando foi a última e se ele tem horário marcado.</p>
+      <input type="text" id="buscaCliente" placeholder="Ex.: João ou 99999" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:16px">
+      <div id="buscaResultados" style="margin-top:12px"></div>
+      </div>
 
       <h3 id="secReservar" class="collapsible closed-sec" data-sec="secReservarBody">✏️ Reservar horário manualmente <span class="arrow">▾</span></h3>
       <div id="secReservarBody" class="sec-body hidden-sec">
@@ -732,6 +739,15 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   // dia que já passou não tem mais horário (nem no calendário, nem no painel);
   // a agenda começa em 11/12/2026
   function todayStr(){ var n=new Date(); return dateStr(n.getFullYear(),n.getMonth()+1,n.getDate()); }
+  // calendario dos meses seguintes (Bruno 20/12/2026): anda sozinho, ate 12 meses pra frente
+  function addDaysStr(ds,n){ var d=new Date(ds+"T12:00:00"); d.setDate(d.getDate()+n); return dateStr(d.getFullYear(),d.getMonth()+1,d.getDate()); }
+  function limiteData(){ var n=new Date(); var y=n.getFullYear()+1,m=n.getMonth()+1; var ultimo=new Date(y,m,0).getDate(); return dateStr(y,m,Math.min(n.getDate(),ultimo)); }
+  function diasAgenda(){
+    var inicio=addDaysStr(todayStr(),-62); if(inicio<"2026-12-11") inicio="2026-12-11";
+    var fim=limiteData(), out=[], ds=inicio;
+    while(ds<=fim){ out.push(ds); ds=addDaysStr(ds,1); }
+    return out;
+  }
   function isPastDay(ds){ return ds<todayStr() || ds<"2026-12-11"; }
   function money(v){ return "R$ "+Number(v).toFixed(2).replace(".",","); }
   function esc(s){
@@ -745,8 +761,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   var now = new Date();
   var selectedDate = dateStr(now.getFullYear(),now.getMonth()+1,now.getDate());
   if(selectedDate<"2026-12-11") selectedDate="2026-12-11";
-  if(selectedDate>"2027-01-31") selectedDate="2027-01-31";
-  while((isClosed(selectedDate) || isPastDay(selectedDate)) && selectedDate<"2027-01-31"){
+  if(selectedDate>limiteData()) selectedDate=limiteData();
+  while((isClosed(selectedDate) || isPastDay(selectedDate)) && selectedDate<limiteData()){
     var nd=new Date(selectedDate+"T12:00:00"); nd.setDate(nd.getDate()+1);
     selectedDate=dateStr(nd.getFullYear(),nd.getMonth()+1,nd.getDate());
   }
@@ -758,7 +774,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     for(var i=0;i<s.length;i++){ if(s[i]!=="ALMOCO" && slotDateTime(ds,s[i]).getTime()>Date.now()) return true; }
     return false;
   }
-  while(!dayHasFutureSlot(panelDate) && panelDate<"2027-01-31"){
+  while(!dayHasFutureSlot(panelDate) && panelDate<limiteData()){
     var pd2=new Date(panelDate+"T12:00:00"); pd2.setDate(pd2.getDate()+1);
     panelDate=dateStr(pd2.getFullYear(),pd2.getMonth()+1,pd2.getDate());
   }
@@ -1003,8 +1019,9 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   /* ---------- render: calendário ---------- */
   function renderCalendar(){
     $("calMonthLbl").textContent = MONTHS[calMonth-1].toUpperCase()+" "+calYear;
-    $("calPrevBtn").disabled = (calYear===2026 && calMonth===12);
-    $("calNextBtn").disabled = (calYear===2027 && calMonth===1);
+    var minCal=(todayStr().slice(0,7)>"2026-12")?todayStr().slice(0,7):"2026-12";
+    $("calPrevBtn").disabled = (dateStr(calYear,calMonth,1).slice(0,7)<=minCal);
+    $("calNextBtn").disabled = (dateStr(calYear,calMonth,1).slice(0,7)>=limiteData().slice(0,7));
     var html="";
     var firstDow = weekday(dateStr(calYear,calMonth,1));
     for(var e=0;e<firstDow;e++) html+="<span></span>";
@@ -1050,8 +1067,10 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     }
   }
   function setCal(y,m){
-    if(y<2026 || (y===2026 && m<12)){ y=2026; m=12; }
-    if(y>2027 || (y===2027 && m>1)){ y=2027; m=1; }
+    var minCal=(todayStr().slice(0,7)>"2026-12")?todayStr().slice(0,7):"2026-12";
+    var ym=y+"-"+pad(m);
+    if(ym<minCal){ y=+minCal.slice(0,4); m=+minCal.slice(5,7); }
+    if(ym>limiteData().slice(0,7)){ y=+limiteData().slice(0,4); m=+limiteData().slice(5,7); }
     calYear=y; calMonth=m; renderCalendar();
   }
 
@@ -1422,9 +1441,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   }
   var editingId=null;
   function dayOptions(sel){
-    var out="", days=[];
-    for(var pd=11;pd<=31;pd++) days.push(dateStr(2026,12,pd));
-    for(var pj=1;pj<=31;pj++) days.push(dateStr(2027,1,pj));
+    var out="", days=diasAgenda();
     for(var i=0;i<days.length;i++){ var ds=days[i];
       out+='<option value="'+ds+'"'+(ds===sel?" selected":"")+">"+fmtDate(ds).replace(/^./,function(c){return c.toUpperCase();})+(isPastDay(ds)?" (já passou)":isClosed(ds)?" (fechado)":"")+"</option>";
     }
@@ -1437,11 +1454,9 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   }
   function renderPanel(){
     if(!unlocked) return;
-    // seletor de dia: 11 a 31/dez e 01 a 31/jan
+    // seletor de dia: meses seguintes andando sozinhos (ate 12 meses pra frente)
     var opts="";
-    var panelDays=[];
-    for(var pd=11;pd<=31;pd++) panelDays.push(dateStr(2026,12,pd));
-    for(var pj=1;pj<=31;pj++) panelDays.push(dateStr(2027,1,pj));
+    var panelDays=diasAgenda();
     for(var pi=0;pi<panelDays.length;pi++){
       var ds=panelDays[pi];
       opts+='<option value="'+ds+'"'+(ds===panelDate?" selected":"")+">"+fmtDate(ds).replace(/^./,function(c){return c.toUpperCase();})+(isPastDay(ds)?" (já passou)":isClosed(ds)?" (fechado)":isDayBlocked(ds)?" (bloqueado)":"")+"</option>";
@@ -1505,7 +1520,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
             +(Number(b.price)>0?" · "+money(b.price):"")
             +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
-            +'<div class="actions"><button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button></div></div>';
+            +'<div class="actions"><button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button><button type="button" class="act" data-edit="'+esc(b.id)+'">✏️ Editar / remarcar</button></div></div>';
         }).join("")
       : '<p class="empty">Aqui aparecem os clientes que marcaram e ainda estão esperando tu confirmar. É só tocar em ✓ Confirmar. Por enquanto não tem ninguém esperando — tudo confirmado ✓</p>';
 
@@ -1535,7 +1550,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
           +(editingId===b.id ? editFormHtml(b) : "")
           +'<div class="actions">'
-          +'<button type="button" class="act" data-edit="'+esc(b.id)+'">✏️ Editar</button>'
+          +'<button type="button" class="act" data-edit="'+esc(b.id)+'">✏️ Editar / remarcar</button>'
           +(isConf?"":'<button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button>')
           +(hasPhone?'<a class="act remind" target="_blank" rel="noopener" href="'+waLink(b.phone,reminderText(b))+'">Lembrete no WhatsApp</a>':"")
           +'<button type="button" class="act cancel" data-cancel="'+esc(b.id)+'">Cancelar / desmarcar</button>'
@@ -1629,9 +1644,63 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         }).join("")
       : '<p class="empty">Ninguém na lista de espera.</p>';
 
+    renderBusca();
     bindPanelActions(wl);
   }
 
+  function normTexto(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+  function horariosLivresPara(ds,ignorarId){
+    return slotsFor(ds).filter(function(t){
+      if(t==="ALMOCO") return false;
+      if(slotDateTime(ds,t).getTime()<=Date.now()) return false;
+      var ocupado=DB.bookings.some(function(x){ return x.id!==ignorarId && x.date===ds && x.time===t && x.status!=="cancelado"; });
+      var bloqueado=(DB.reserved||[]).some(function(r){ return r.date===ds && r.time===t; });
+      return !ocupado && !bloqueado;
+    });
+  }
+  function opcoesHorarioRemarcar(ds,atual,ignorarId){
+    var livres=horariosLivresPara(ds,ignorarId);
+    if(atual && livres.indexOf(atual)<0 && slotDateTime(ds,atual).getTime()>Date.now()) livres.push(atual);
+    livres.sort(function(a,b){ return slotDateTime(ds,a)-slotDateTime(ds,b); });
+    if(!livres.length) return '<option value="">Sem horário livre nesse dia</option>';
+    return livres.map(function(t){ return '<option value="'+t+'"'+(t===atual?" selected":"")+">"+t+"</option>"; }).join("");
+  }
+  function renderBusca(){
+    var box=$("buscaResultados"); if(!box) return;
+    var inp=$("buscaCliente"), q=inp?inp.value.trim():"";
+    var qn=normTexto(q), qd=q.replace(/\D/g,"");
+    var grupos={};
+    DB.bookings.filter(function(b){ return b.status!=="cancelado"; }).forEach(function(b){
+      var tel=String(b.phone||"").replace(/\D/g,"");
+      var chave=tel.length>=10?("t"+tel):("n"+normTexto(b.name));
+      if(!grupos[chave]) grupos[chave]={name:b.name||"Sem nome",phone:b.phone||"",lista:[]};
+      grupos[chave].lista.push(b);
+      if(b.name) grupos[chave].name=b.name;
+      if(b.phone) grupos[chave].phone=b.phone;
+    });
+    var todos=Object.keys(grupos).map(function(k){ return grupos[k]; });
+    todos.forEach(function(g){ g.lista.sort(function(a,b){ return slotDateTime(b.date,b.time)-slotDateTime(a.date,a.time); }); });
+    var achados=q ? todos.filter(function(g){
+      return normTexto(g.name).indexOf(qn)>=0 || (qd.length>=3 && String(g.phone).replace(/\D/g,"").indexOf(qd)>=0);
+    }) : todos.slice().sort(function(a,b){ return b.lista.length-a.lista.length; }).slice(0,5);
+    if(!achados.length){ box.innerHTML='<p class="empty">Não achei nenhum cliente com “'+esc(q)+'”. Confere o nome ou o telefone.</p>'; return; }
+    box.innerHTML=(q?"":'<p class="day-sub" style="margin:0 0 10px">Quem mais veio até agora:</p>')+achados.slice(0,10).map(function(g){
+      var agora=Date.now();
+      var passados=g.lista.filter(function(b){ return slotDateTime(b.date,b.time).getTime()<=agora; });
+      var futuros=g.lista.filter(function(b){ return slotDateTime(b.date,b.time).getTime()>agora; }).sort(function(a,b){ return slotDateTime(a.date,a.time)-slotDateTime(b.date,b.time); });
+      var total=g.lista.reduce(function(s,b){ return s+(Number(b.price)||0); },0);
+      var telDig=String(g.phone||"").replace(/\D/g,"");
+      return '<div class="booking"><div class="top"><span class="who">'+esc(g.name)+'</span>'
+        +'<span class="badge conf">'+passados.length+(passados.length===1?" vez":" vezes")+" já veio</span></div>"
+        +'<div class="meta">Telefone: '+(g.phone?esc(g.phone):"não informado")
+        +"<br>Marcou <b style=\"color:var(--text)\">"+g.lista.length+(g.lista.length===1?" horário":" horários")+"</b> no total · "+money(total)
+        +(passados.length?"<br>Última vez: "+esc(fmtDateShort(passados[0].date))+" às "+esc(passados[0].time)+" · "+esc(passados[0].service||""):"")
+        +(futuros.length?"<br>Próximo: <b style=\"color:var(--text)\">"+esc(fmtDateShort(futuros[0].date))+" às "+esc(futuros[0].time)+"</b> · "+esc(futuros[0].service||""):"<br>Sem horário marcado pra frente.")
+        +"</div>"
+        +(telDig.length>=10?'<div class="actions"><a class="act remind" target="_blank" rel="noopener" href="'+waLink(g.phone,"Olá, "+g.name+"! Aqui é da Giigante Cortes ✂️")+'">Chamar no WhatsApp</a></div>':"")
+        +"</div>";
+    }).join("");
+  }
   function editFormHtml(b){
     var svcOpts='<option value="">Não informado</option>'+SERVICES.map(function(s,i){
       return '<option value="'+i+'"'+(b.service===s.name?" selected":"")+">"+esc(s.name)+" — "+money(priceOf(s))+"</option>";
@@ -1642,6 +1711,9 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       return '<option value="'+x+'"'+((b.payment||"")===x?" selected":"")+">"+(x||"Não informado")+"</option>";
     }).join("");
     return '<div class="edit-form">'
+      +'<p class="day-sub" style="margin:0 0 8px">Pra remarcar, troca o dia e o horário aqui embaixo e toca em Salvar. O horário antigo libera sozinho.</p>'
+      +'<label class="f">Dia</label><select id="editDate">'+dayOptions(b.date)+'</select>'
+      +'<label class="f">Horário livre nesse dia</label><select id="editTime">'+opcoesHorarioRemarcar(b.date,b.time,b.id)+'</select>'
       +'<label class="f">Nome</label><input id="editName" type="text" value="'+esc(b.name||"")+'">'
       +'<label class="f">Telefone</label><input id="editPhone" type="tel" value="'+esc(b.phone||"")+'">'
       +'<label class="f">Serviço</label><select id="editService">'+svcOpts+'</select>'
@@ -1680,23 +1752,39 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       renderPanel(); toast("Pronto, marcados como vistos ✓");
     });
     on("[data-edit]",function(){
-      editingId = editingId===this.getAttribute("data-edit") ? null : this.getAttribute("data-edit");
+      var alvo=this.getAttribute("data-edit");
+      if(editingId===alvo){ editingId=null; renderPanel(); return; }
+      editingId=alvo;
+      var bk=DB.bookings.filter(function(x){return x.id===alvo;})[0];
+      if(bk && bk.date!==panelDate) panelDate=bk.date;
       renderPanel();
+      var el=$("editDate"); if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
     });
+    var ed=$("editDate");
+    if(ed && !ed._bound){ ed._bound=true; ed.addEventListener("change",function(){
+      var et=$("editTime"); if(et) et.innerHTML=opcoesHorarioRemarcar(this.value,"",editingId);
+    }); }
     on("[data-editcancel]",function(){ editingId=null; renderPanel(); });
     on("[data-editsave]",function(){
       var id=this.getAttribute("data-editsave");
       var name=$("editName").value.trim(), phone=$("editPhone").value.trim();
       var svcVal=$("editService").value, pay=$("editPayment").value;
+      var novoDia=$("editDate")?$("editDate").value:"", novoHora=$("editTime")?$("editTime").value:"";
       if(!name){ toast("Coloca o nome do cliente."); return; }
+      if(!novoDia || !novoHora){ toast("Escolhe um dia e um horário livre pra remarcar."); return; }
+      if(slotDateTime(novoDia,novoHora).getTime()<=Date.now()){ toast("Esse horário já passou. Escolhe outro."); return; }
       panelAction(function(fresh){
         var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
         if(!b) return "Esse agendamento não existe mais.";
+        var choque=fresh.bookings.some(function(x){ return x.id!==id && x.date===novoDia && x.time===novoHora && x.status!=="cancelado"; })
+          || (fresh.reserved||[]).some(function(r){ return r.date===novoDia && r.time===novoHora; });
+        if(choque) return "Ops! Esse horário acabou de ser ocupado. O cliente continua no horário antigo — escolhe outro.";
+        if(b.date!==novoDia || b.time!==novoHora){ b.date=novoDia; b.time=novoHora; b.remarcado=true; }
         b.name=name; b.phone=phone; b.payment=pay;
         if(svcVal===""){ b.service=""; b.price=0; }
         else if(svcVal!=="keep"){ var s=SERVICES[parseInt(svcVal,10)]; b.service=s.name; b.price=priceOf(s); }
         return null;
-      },"Agendamento editado ✓",function(){ editingId=null; renderPanel(); });
+      },"Salvo ✓ Se trocou dia/horário, já remarcou.",function(){ editingId=null; panelDate=novoDia; renderPanel(); });
     });
     on("[data-confirm]",function(){
       var id=this.getAttribute("data-confirm");
@@ -2123,7 +2211,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     var parts=panelDate.split("-"), d=new Date(+parts[0],+parts[1]-1,+parts[2]);
     d.setDate(d.getDate()+delta);
     var ds=dateStr(d.getFullYear(),d.getMonth()+1,d.getDate());
-    if(ds<"2026-12-11" || ds>"2027-01-31") return;
+    if(ds<"2026-12-11" || ds>limiteData()) return;
     panelDate=ds; renderPanel();
   }
   $("panelPrevDay").addEventListener("click",function(){ shiftPanelDay(-1); });
@@ -2224,13 +2312,56 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       $("lockError").className="form-error";
       $("lockBox").style.display="none";
       $("panel").style.display="";
-      load(false).then(renderPanel);
+      tocarAviso(); // libera o som no aparelho a partir desse toque
+      load(false).then(function(){ marcarConhecidos(); renderPanel(); });
       toast("Painel liberado. Bom trabalho! ✂️");
     }else{
       $("lockError").className="form-error show";
     }
     });
   });
+  // aviso de agendamento novo pro Biel, com som (Bruno 20/12/2026)
+  var idsConhecidos=null, audioCtx=null;
+  function tocarAviso(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!audioCtx) audioCtx=new AC();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      [880,1174].forEach(function(freq,i){
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type="sine"; o.frequency.value=freq;
+        g.gain.setValueAtTime(0.0001,audioCtx.currentTime+i*0.22);
+        g.gain.exponentialRampToValueAtTime(0.25,audioCtx.currentTime+i*0.22+0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+i*0.22+0.2);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime+i*0.22); o.stop(audioCtx.currentTime+i*0.22+0.22);
+      });
+    }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate([120,60,120]); }catch(e){}
+  }
+  function marcarConhecidos(){
+    idsConhecidos={};
+    DB.bookings.forEach(function(b){ idsConhecidos[b.id]=true; });
+  }
+  setInterval(function(){
+    if(!unlocked || document.hidden || busy) return;
+    fetchDB().then(function(db){
+      if(!idsConhecidos){ DB=db; marcarConhecidos(); return; }
+      var novos=db.bookings.filter(function(b){
+        return !idsConhecidos[b.id] && b.status!=="cancelado" && slotDateTime(b.date,b.time).getTime()>Date.now();
+      });
+      var mudou=(db.version!==DB.version);
+      DB=db; marcarConhecidos();
+      if(novos.length){
+        tocarAviso();
+        var n=novos[0];
+        toast("🔔 Agendamento novo: "+(n.name||"cliente")+" · "+fmtDateShort(n.date)+" às "+n.time);
+      }
+      if(mudou && !editingId) renderAll();
+    }).catch(function(){});
+  },45000);
+  var buscaInp=$("buscaCliente");
+  if(buscaInp) buscaInp.addEventListener("input",renderBusca);
   $("lockBtn").addEventListener("click",function(){
     unlocked=false;
     try{ localStorage.removeItem("gc-painel-aberto"); }catch(e){}
@@ -2355,7 +2486,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802097";
+  var MINHA_VERSAO="1797802098";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
