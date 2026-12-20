@@ -532,7 +532,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="stats" id="statsResumo" style="margin-top:12px"></div></div>
 
-      <h3 id="bookingsTitle" class="collapsible closed-sec" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
+      <h3 id="bookingsTitle" class="collapsible" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
       <p class="day-sub" style="margin:4px 0 8px"><b>📅 Ver agenda do dia:</b> toca nas setinhas ou escolhe o dia aqui.</p>
       <div class="date-row" style="margin-bottom:14px">
         <button class="refresh" type="button" id="panelPrevDay" aria-label="Dia anterior">◀</button>
@@ -540,7 +540,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         <button class="refresh" type="button" id="panelNextDay" aria-label="Próximo dia">▶</button>
         <button class="refresh" type="button" id="panelRefresh">↻ Atualizar</button>
       </div>
-      <div id="secBookingsBody" class="sec-body hidden-sec"><div id="panelBookings"></div></div>
+      <div id="secBookingsBody" class="sec-body"><div id="panelBookings"></div></div>
 
       <h3 id="secReservar" class="collapsible closed-sec" data-sec="secReservarBody">✏️ Reservar horário manualmente <span class="arrow">▾</span></h3>
       <div id="secReservarBody" class="sec-body hidden-sec">
@@ -2311,7 +2311,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797774485";
+  var MINHA_VERSAO="1797775318";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
