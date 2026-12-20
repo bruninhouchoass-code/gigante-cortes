@@ -2256,14 +2256,9 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       var ua=navigator.userAgent||"";
       var ios=/iPhone|iPad|iPod/i.test(ua);
       var android=/Android/i.test(ua);
-      var texto;
-      if(ios){
-        texto="📱 Pra baixar o aplicativo no iPhone:\n\n1. Toca no botão Compartilhar aqui embaixo no Safari (o quadradinho com a seta pra cima ⬆️)\n2. Desce a lista e toca em “Adicionar à Tela de Início”\n3. Toca em “Adicionar”\n\nPronto! O ícone da Giigante Cortes fica na tua tela inicial, igual aplicativo. Depois é só tocar nele pra marcar, sem precisar do link ✓";
-      }else if(android){
-        texto="📱 Pra baixar o aplicativo no Android:\n\n1. Toca nos três pontinhos ⋮ lá em cima no Chrome\n2. Toca em “Adicionar à tela inicial” ou “Instalar app”\n3. Toca em “Instalar” pra confirmar\n\nPronto! O ícone da Giigante Cortes fica na tua tela inicial, igual aplicativo. Depois é só tocar nele pra marcar, sem precisar do link ✓";
-      }else{
-        texto="📱 Pra baixar o aplicativo:\n\nAbre esse site no navegador do teu celular e toca de novo aqui em “Baixar o aplicativo”.\n\nAí eu te mostro o passo a passo certinho do teu aparelho. O ícone fica na tela inicial, igual aplicativo, e tu marca sem precisar do link ✓";
-      }
+      var txtIphone="🍎 iPhone"+(ios?" (o teu ✓)":"")+":\n1. Toca no botão Compartilhar aqui embaixo no Safari (o quadradinho com a seta pra cima ⬆️)\n2. Desce a lista e toca em “Adicionar à Tela de Início”\n3. Toca em “Adicionar”";
+      var txtAndroid="🤖 Android"+(android?" (o teu ✓)":"")+":\n1. Toca nos três pontinhos ⋮ lá em cima no Chrome\n2. Toca em “Adicionar à tela inicial” ou “Instalar app”\n3. Toca em “Instalar” pra confirmar";
+      var texto="📱 Pra baixar o aplicativo no celular:\n\n"+(android?txtAndroid+"\n\n"+txtIphone:txtIphone+"\n\n"+txtAndroid)+"\n\nPronto! O ícone da Giigante Cortes fica na tua tela inicial, igual aplicativo. Depois é só tocar nele pra marcar, sem precisar do link ✓";
       confirmarNaPagina(texto,"Entendi ✓","Fechar","primary",function(){});
     });
   })();
@@ -2343,7 +2338,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797796618";
+  var MINHA_VERSAO="1797801913";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
