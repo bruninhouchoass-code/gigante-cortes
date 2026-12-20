@@ -368,6 +368,27 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     .contact-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
     #nextSlotBanner{max-width:760px;margin-left:auto;margin-right:auto}
   }
+  /* painel clean pro celular (Bruno 20/12/2026): tudo menorzinho e juntinho */
+  .panel-top{margin-bottom:8px}
+  .panel-top h2{font-size:21px}
+  .lock-btn{padding:7px 12px;min-height:38px;font-size:13.5px}
+  .next-client{padding:10px 12px;margin-bottom:10px}
+  .next-client .v{font-size:16px}
+  .panel h3{font-size:17.5px;margin:12px 0 6px;padding:9px 12px}
+  .stats{gap:7px;margin-bottom:8px}
+  .stat{padding:9px 6px;border-radius:11px}
+  .stat .v{font-size:21px}
+  .stat .k{font-size:11.5px}
+  .date-row{gap:6px;flex-wrap:nowrap}
+  .date-row select{min-width:0;font-size:14px;padding:8px 6px;min-height:40px}
+  .date-row .refresh{padding:8px 10px;min-height:40px;font-size:13.5px;white-space:nowrap}
+  .booking{padding:10px 12px;margin-bottom:8px;border-radius:12px}
+  .booking .time{font-size:18px}
+  .booking .who{font-size:16px}
+  .booking .meta{font-size:13.5px;margin:3px 0 9px}
+  .actions{gap:6px}
+  .act{padding:8px 11px;min-height:40px;font-size:13.5px}
+  .empty{padding:9px 2px}
 </style>
 </head>
 <body>
@@ -538,20 +559,21 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
       <div class="next-client" id="nextClient"></div>
 
-      <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
       <h3 id="secResumo" class="collapsible closed-sec" data-sec="secResumoBody">📋 Resumo do dia <span class="arrow">▾</span></h3><div id="secResumoBody" class="sec-body hidden-sec">
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="stats" id="statsResumo" style="margin-top:12px"></div></div>
+      <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
 
-      <h3 id="bookingsTitle" class="collapsible" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
-      <p class="day-sub" style="margin:4px 0 8px"><b>📅 Ver agenda do dia:</b> toca nas setinhas ou escolhe o dia aqui.</p>
-      <div class="date-row" style="margin-bottom:14px">
+      <h3 id="bookingsTitle" class="collapsible closed-sec" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
+      <div id="secBookingsBody" class="sec-body hidden-sec">
+      <p class="day-sub" style="margin:4px 0 6px"><b>📅 Ver agenda do dia:</b> toca nas setinhas ou escolhe o dia aqui.</p>
+      <div class="date-row" style="margin-bottom:10px">
         <button class="refresh" type="button" id="panelPrevDay" aria-label="Dia anterior">◀</button>
         <select id="panelDate" aria-label="Dia do painel"></select>
         <button class="refresh" type="button" id="panelNextDay" aria-label="Próximo dia">▶</button>
         <button class="refresh" type="button" id="panelRefresh">↻ Atualizar</button>
       </div>
-      <div id="secBookingsBody" class="sec-body"><div id="panelBookings"></div></div>
+      <div id="panelBookings"></div></div>
 
       <h3 id="secBusca" class="collapsible closed-sec" data-sec="secBuscaBody">🔎 Buscar cliente <span class="arrow">▾</span></h3>
       <div id="secBuscaBody" class="sec-body hidden-sec">
@@ -2538,7 +2560,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802102";
+  var MINHA_VERSAO="1797802103";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
