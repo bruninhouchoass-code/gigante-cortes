@@ -2059,7 +2059,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       d.setDate(d.getDate()+1);
     }
     el.style.display="";
-    el.innerHTML="🎄 <b>Faltam "+dias+(dias===1?" dia":" dias")+" pro Natal!</b> Restam <b>"+livres+" horários</b> até a véspera ✂️<br><span style=\"font-size:13px;opacity:.85\">🎅 A Giigante Cortes deseja um Feliz Natal para você e sua família!</span>";
+    el.innerHTML="🎄 <b>Faltam "+dias+(dias===1?" dia":" dias")+" pro Natal!</b> ✂️<br><span style=\"font-size:13px;opacity:.85\">🎅 A Giigante Cortes deseja um Feliz Natal para você e sua família!</span>";
   }
 
   var reviewStarsSel=5;
@@ -2538,7 +2538,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802101";
+  var MINHA_VERSAO="1797802102";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
