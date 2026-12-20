@@ -1627,18 +1627,34 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     var nn=$("noticeNow");
     if(nn) nn.textContent=(DB.notice&&DB.notice.text&&DB.notice.date<=todayStr()&&todayStr()<=(DB.notice.until||DB.notice.date))?("Recado no site agora: \u201C"+DB.notice.text+"\u201D (fica "+((DB.notice.until||"")>="2099"?"pra sempre, até tu apagar":"até "+fmtDateShort(DB.notice.until||DB.notice.date))+"). Pra mudar, toca em Editar, ajusta e publica de novo."):"Nenhum recado no site agora.";
 
-    // lista de espera
+    // lista de espera com posicao na fila (Bruno 20/12/2026, item 18)
     var wl=DB.waitlist.slice().sort(function(a,b){
       return slotDateTime(a.date,a.time)-slotDateTime(b.date,b.time);
     });
+    var filaCont={};
+    wl.forEach(function(w){
+      var chave=w.date+" "+w.time;
+      filaCont[chave]=(filaCont[chave]||0)+1;
+      w._pos=filaCont[chave];
+      w._livre=slotDateTime(w.date,w.time).getTime()>Date.now() && !isTaken(w.date,w.time) && !isClosed(w.date);
+    });
+    var proximo=wl.filter(function(w){ return w._livre && w._pos===1; })[0];
+    var proximoHtml=proximo
+      ? '<p class="day-sub" style="margin:0 0 10px">🔔 <b style="color:var(--gold2)">Liberou horário!</b> O próximo da fila é <b style="color:var(--text)">'+esc(proximo.name)+'</b> ('+esc(fmtDateShort(proximo.date))+" às "+esc(proximo.time)+').</p>'
+        +'<a class="big-btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px" target="_blank" rel="noopener" href="'
+        +waLink(proximo.phone,"Olá, "+proximo.name+"! Aqui é da Giigante Cortes ✂️ Liberou um horário para "+proximo.service+" no dia "+dm(proximo.date)+" ("+DOW[weekday(proximo.date)]+") às "+proximo.time+". Você é o próximo da fila — quer que eu reserve para você? Responde SIM que eu guardo pra você.")
+        +'">📲 Chamar o próximo no WhatsApp</a>'
+      : "";
     $("panelWaitlist").innerHTML = wl.length
-      ? wl.map(function(w,i){
+      ? proximoHtml+wl.map(function(w,i){
           return '<div class="booking"><div class="top"><span class="time">'+esc(w.time)+'</span>'
-            +'<span class="who">'+esc(w.name)+'</span><span class="badge pend">'+esc(fmtDateShort(w.date))+"</span></div>"
+            +'<span class="who">'+esc(w.name)+'</span><span class="badge pend">'+esc(fmtDateShort(w.date))+"</span>"
+            +'<span class="badge" style="background:var(--gold);color:#111">'+w._pos+"º da fila</span>"
+            +(w._livre?'<span class="badge conf">Horário livre!</span>':"")+"</div>"
             +'<div class="meta">Serviço: '+esc(w.service||"Não informado")+"<br>Telefone: "+esc(w.phone||"não informado")+"</div>"
             +'<div class="actions">'
             +'<a class="act remind" target="_blank" rel="noopener" href="'
-            +waLink(w.phone,"Olá, "+w.name+"! Aqui é da Giigante Cortes. Liberou um horário para "+w.service+" no dia "+dm(w.date)+" às "+w.time+". Quer que eu reserve para você?")+'">Chamar no WhatsApp</a>'
+            +waLink(w.phone,"Olá, "+w.name+"! Aqui é da Giigante Cortes. Liberou um horário para "+w.service+" no dia "+dm(w.date)+" às "+w.time+". Quer que eu reserve para você?")+'">'+(w._livre&&w._pos===1?"📲 Chamar o próximo":"Chamar no WhatsApp")+"</a>"
             +'<button type="button" class="act cancel" data-waitremove="'+i+'">Tirar da lista</button>'
             +"</div></div>";
         }).join("")
@@ -1727,7 +1743,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   function reminderText(b){
     return "Olá, "+b.name+"! Aqui é da Giigante Cortes ✂️ Passando para lembrar do seu horário: "
       +b.service+" no dia "+dm(b.date)+" ("+DOW[weekday(b.date)]+") às "+b.time
-      +". Se precisar desmarcar, me avisa por aqui. Te esperamos!";
+      +". Responde SIM pra confirmar presença, ou me avisa se precisar desmarcar. Te esperamos!";
   }
   function panelAction(fn,okMsg,onOk){
     if(busy) return;
@@ -2486,7 +2502,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802098";
+  var MINHA_VERSAO="1797802099";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
