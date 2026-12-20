@@ -1104,7 +1104,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       if(selectedDate===todayStr() && slotDateTime(selectedDate,t).getTime()<=Date.now()){
         return cab+'<button type="button" class="slot taken" disabled><span class="t">'+t+'</span><span class="st">Encerrado</span></button>';
       }
-      return cab+'<button type="button" class="slot free'+(selectedTime===t?" sel":"")+'" data-time="'+t+'" aria-pressed="'+(selectedTime===t)+'"><span class="t">'+t+'</span><span class="st">'+(selectedTime===t?"Escolhido":"Livre")+"</span></button>";
+      return cab+'<button type="button" class="slot free'+(selectedTime===t?" sel":"")+'" data-time="'+t+'" aria-pressed="'+(selectedTime===t)+'"><span class="t">'+t+'</span><span class="st">'+(selectedTime===t?"Escolhido ✓<br>toca pra desmarcar":"Livre")+"</span></button>";
     }).join("");
 
     var free=$("times").querySelectorAll("[data-time]");
@@ -1191,6 +1191,19 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     return "https://wa.me/"+digits+"?text="+encodeURIComponent(text);
   }
 
+  // lembrar nome/telefone no aparelho do cliente (Bruno 20/12/2026): volta preenchido
+  function lembrarCliente(c){
+    try{ localStorage.setItem("gc-cliente",JSON.stringify({name:c.name,phone:c.phone})); }catch(e){}
+  }
+  function preencherClienteLembrado(){
+    try{
+      var salvo=JSON.parse(localStorage.getItem("gc-cliente")||"null");
+      if(!salvo) return;
+      if(salvo.name && !$("nameInput").value) $("nameInput").value=salvo.name;
+      if(salvo.phone && !$("phoneInput").value) $("phoneInput").value=salvo.phone;
+      if(salvo.phone && $("myPhoneInput") && !$("myPhoneInput").value) $("myPhoneInput").value=salvo.phone;
+    }catch(e){}
+  }
   function validateClient(){
     var name=$("nameInput").value.trim();
     var phone=$("phoneInput").value.trim();
@@ -1208,6 +1221,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     if((isDecDay(selectedDate,22)||isDecDay(selectedDate,28)) && selectedServices.some(function(i){return !SERVICES[i].chem;})){ formError("Esse dia é só para químicas: escolhe Nevou ou Luzes."); return; }
     var c=validateClient();
     if(c.error){ formError(c.error); return; }
+    lembrarCliente(c);
 
     if(mode==="waitlist"){
       var wtime=$("waitTime").value;
@@ -2043,7 +2057,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   var payBtns=document.querySelectorAll("#payOptions .pay-btn");
   for(var pi=0;pi<payBtns.length;pi++){
     payBtns[pi].addEventListener("click",function(){
-      selectedPayment=this.getAttribute("data-pay");
+      var pay=this.getAttribute("data-pay");
+      selectedPayment=(selectedPayment===pay)?null:pay; // tocar de novo desmarca (Bruno 20/12/2026)
       for(var pj=0;pj<payBtns.length;pj++){
         var on=payBtns[pj].getAttribute("data-pay")===selectedPayment;
         payBtns[pj].className="pay-btn"+(on?" sel":"");
@@ -2289,6 +2304,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   $("phoneInput").addEventListener("input",maskPhone);
   $("reservePhone").addEventListener("input",maskPhone);
   $("myPhoneInput").addEventListener("input",maskPhone);
+  preencherClienteLembrado();
 
   // o painel só aparece no link do barbeiro (?painel=1); no link dos
   // clientes ele fica escondido — a senha continua protegendo o painel
@@ -2339,7 +2355,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802096";
+  var MINHA_VERSAO="1797802097";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
