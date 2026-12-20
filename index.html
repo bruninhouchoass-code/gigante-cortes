@@ -821,7 +821,10 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     var ch=DB.customHours && DB.customHours[ds];
     if(ch && ch.open && ch.close){
       var o=ch.open.split(":"), c=ch.close.split(":");
-      var list=rangeSlots(+o[0],+o[1],+c[0],+c[1]);
+      var ini=+o[0]*60+ +o[1], fim=+c[0]*60+ +c[1];
+      if(fim<=ini) fim+=1440; // fecha de madrugada
+      var list=[];
+      for(var t=ini;t<=fim;t+=30) list.push(pad(Math.floor(t/60)%24)+":"+pad(t%60));
       var out=[];
       for(var i=0;i<list.length;i++){ if(list[i]==="12:30"||list[i]==="13:00") continue; if(list[i]==="13:30" && list.indexOf("12:00")>=0) out.push("ALMOCO"); out.push(list[i]); }
       return out;
@@ -1485,8 +1488,20 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   }
   function hourOptions(sel){
     var out="";
-    for(var m=5*60;m<=23*60+30;m+=30){ var t=pad(Math.floor(m/60))+":"+pad(m%60); out+='<option value="'+t+'"'+(t===sel?" selected":"")+">"+t+"</option>"; }
+    for(var m=4*60;m<=26*60;m+=30){
+      var t=pad(Math.floor(m/60)%24)+":"+pad(m%60);
+      var rotulo=m>=1440 ? t+" da manhã" : t;
+      out+='<option value="'+t+'"'+(t===sel?" selected":"")+">"+rotulo+"</option>";
+    }
     return out;
+  }
+  // Abre/Fecha ja vem com o horario real do dia escolhido (Bruno 20/12/2026)
+  function horarioDoDia(ds){
+    var ch=DB.customHours && DB.customHours[ds];
+    if(ch && ch.open && ch.close) return {open:ch.open,close:ch.close};
+    var slots=slotsFor(ds).filter(function(t){ return t!=="ALMOCO"; });
+    if(slots.length) return {open:slots[0],close:slots[slots.length-1]};
+    return {open:"08:30",close:"20:00"};
   }
   function renderPanel(){
     if(!unlocked) return;
@@ -1640,11 +1655,11 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         }).join("")
         +"</div>"
         +'<h3 style="margin-top:16px">Horário desse dia</h3>'
-        +'<p class="day-sub">Serve pra um dia específico abrir mais cedo ou fechar mais tarde que o normal. Exemplo: sábado abrir 07:00 em vez de 08:30, ou fechar 22:00 em vez de 20:00. Primeiro escolhe o dia aqui:</p>'
+        +'<p class="day-sub">Serve pra um dia específico abrir mais cedo ou fechar mais tarde que o normal. O Abre e o Fecha já vêm preenchidos sozinhos com o horário do dia que tu escolher — é só mudar se quiser. Primeiro escolhe o dia aqui:</p>'
         +'<div class="date-row" style="margin-bottom:12px"><select id="customDate" aria-label="Dia para mudar o horário">'+dayOptions(panelDate)+'</select></div>'
         +'<p class="day-sub">Agora escolhe: em "Abre", o primeiro horário que o cliente pode marcar; em "Fecha", o último horário. Depois toca em Salvar horário desse dia. Vale só pra esse dia, os outros continuam normais.</p>'
-        +'<div class="reserve-row"><label>Abre <select id="customOpen">'+hourOptions((DB.customHours&&DB.customHours[panelDate]||{}).open||"08:30")+'</select></label>'
-        +'<label>Fecha <select id="customClose">'+hourOptions((DB.customHours&&DB.customHours[panelDate]||{}).close||"20:00")+'</select></label></div>'
+        +'<div class="reserve-row"><label>Abre <select id="customOpen">'+hourOptions(horarioDoDia(panelDate).open)+'</select></label>'
+        +'<label>Fecha <select id="customClose">'+hourOptions(horarioDoDia(panelDate).close)+'</select></label></div>'
         +'<div class="reserve-row" style="margin-top:8px"><button type="button" class="big-btn" data-customhours="1">Salvar horário desse dia</button>'
         +((DB.customHours&&DB.customHours[panelDate])?'<button type="button" class="big-btn" data-customhours="0">Voltar ao horário normal</button>':"")
         +'</div>'
@@ -1928,7 +1943,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     on("[data-customhours]",function(){
       var save=this.getAttribute("data-customhours")==="1";
       var o=$("customOpen")?$("customOpen").value:"", c=$("customClose")?$("customClose").value:"";
-      if(save && o>=c){ toast("O horário de fechar tem que ser depois do de abrir."); return; }
+      if(save && o===c){ toast("Abre e Fecha não podem ser o mesmo horário."); return; }
       panelAction(function(fresh){
         fresh.customHours=fresh.customHours||{};
         if(save) fresh.customHours[panelDate]={open:o,close:c};
@@ -2557,7 +2572,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802105";
+  var MINHA_VERSAO="1797802106";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
