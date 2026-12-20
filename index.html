@@ -1654,10 +1654,10 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           return '<button type="button" class="slot free" data-blockslot="'+t+'"><span class="t">'+t+'</span><span class="st">Livre<br>toca pra bloquear</span></button>';
         }).join("")
         +"</div>"
-        +'<h3 style="margin-top:16px">Horário desse dia</h3>'
-        +'<p class="day-sub">Serve pra um dia específico abrir mais cedo ou fechar mais tarde que o normal. O Abre e o Fecha já vêm preenchidos sozinhos com o horário do dia que tu escolher — é só mudar se quiser. Primeiro escolhe o dia aqui:</p>'
+        +'<h3 style="margin-top:16px">🕐 Horário desse dia — abrir mais cedo ou fechar mais tarde</h3>'
+        +'<p class="day-sub">O Abre e o Fecha já vêm preenchidos sozinhos com o horário desse dia. Muda só se quiser abrir mais cedo ou fechar mais tarde, até 02:00 da manhã. Vale só pra esse dia, os outros continuam normais. <b style="color:var(--text)">Quem já tá marcado continua marcado — ninguém é desmarcado.</b> Primeiro escolhe o dia aqui:</p>'
         +'<div class="date-row" style="margin-bottom:12px"><select id="customDate" aria-label="Dia para mudar o horário">'+dayOptions(panelDate)+'</select></div>'
-        +'<p class="day-sub">Agora escolhe: em "Abre", o primeiro horário que o cliente pode marcar; em "Fecha", o último horário. Depois toca em Salvar horário desse dia. Vale só pra esse dia, os outros continuam normais.</p>'
+        +'<p class="day-sub">Agora confere: em "Abre" fica o primeiro horário que o cliente pode marcar e em "Fecha" o último. Se tiver tudo certo, toca em Salvar horário desse dia. Se o novo horário cortaria alguém já marcado, o site avisa e não salva.</p>'
         +'<div class="reserve-row"><label>Abre <select id="customOpen">'+hourOptions(horarioDoDia(panelDate).open)+'</select></label>'
         +'<label>Fecha <select id="customClose">'+hourOptions(horarioDoDia(panelDate).close)+'</select></label></div>'
         +'<div class="reserve-row" style="margin-top:8px"><button type="button" class="big-btn" data-customhours="1">Salvar horário desse dia</button>'
@@ -1946,10 +1946,39 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       if(save && o===c){ toast("Abre e Fecha não podem ser o mesmo horário."); return; }
       panelAction(function(fresh){
         fresh.customHours=fresh.customHours||{};
+        // protecao: nunca desmarcar ninguem (Bruno 20/12/2026)
+        var ini,fim;
+        if(save){
+          var op=o.split(":"), cp=c.split(":");
+          ini=+op[0]*60+ +op[1]; fim=+cp[0]*60+ +cp[1];
+          if(fim<=ini) fim+=1440;
+        }else{
+          var guardado=DB.customHours[panelDate];
+          delete DB.customHours[panelDate];
+          var normais=slotsFor(panelDate).filter(function(t){ return t!=="ALMOCO"; });
+          if(guardado) DB.customHours[panelDate]=guardado;
+          if(normais.length){
+            var a=normais[0].split(":"), b=normais[normais.length-1].split(":");
+            ini=+a[0]*60+ +a[1]; fim=+b[0]*60+ +b[1];
+            if(fim<=ini) fim+=1440;
+          }
+        }
+        if(ini!=null){
+          var cortados=fresh.bookings.filter(function(x){
+            if(x.date!==panelDate || x.status==="cancelado") return false;
+            var tp=x.time.split(":"), m=+tp[0]*60+ +tp[1];
+            if(m<360) m+=1440;
+            var almoco=(x.time==="12:30"||x.time==="13:00") && ini<=720 && fim>=810;
+            return m<ini || m>fim || almoco;
+          });
+          if(cortados.length){
+            return "Não salvei pra não desmarcar ninguém: tem cliente marcado às "+cortados.map(function(x){return x.time+" ("+x.name+")";}).join(", ")+". Ajusta o Abre/Fecha pra caber todo mundo.";
+          }
+        }
         if(save) fresh.customHours[panelDate]={open:o,close:c};
         else delete fresh.customHours[panelDate];
         return null;
-      }, save?("Horário desse dia: "+o+" às "+c+" ✓"):"Voltou ao horário normal ✓");
+      }, save?("Horário desse dia: "+o+" às "+c+" ✓ Ninguém foi desmarcado."):"Voltou ao horário normal ✓ Ninguém foi desmarcado.");
     });
     var ps=$("priceSave");
     if(ps && !ps._bound){ ps._bound=true;
@@ -2572,7 +2601,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802106";
+  var MINHA_VERSAO="1797802107";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
