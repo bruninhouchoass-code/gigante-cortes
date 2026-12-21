@@ -477,6 +477,10 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             <button class="again" type="button" id="successPixBtn" style="margin:0">📋 Copiar Pix: (12) 99744-2379</button>
           </div>
           <a class="wa-btn" id="waConfirm" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+          <div id="calBtns" style="display:none">
+            <a class="again" id="gcalBtn" target="_blank" rel="noopener" style="display:block;text-decoration:none">🗓️ Salvar no Google Agenda</a>
+            <button class="again" type="button" id="icsBtn">📅 Salvar no calendário do celular</button>
+          </div>
           <button class="again" type="button" id="rescheduleSuccessBtn" style="display:none">📅 Remarcar este agendamento</button>
           <button class="again" type="button" id="againBtn">Marcar outro horário</button>
           <button class="again danger-btn" type="button" id="cancelSuccessBtn" style="display:none">Cancelar este agendamento</button>
@@ -494,6 +498,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           <label class="f" for="nameInput">Seu nome</label>
           <input type="text" id="nameInput" autocomplete="name" placeholder="Ex.: GIIGANTE CORTES" maxlength="60">
 
+          <label class="f" for="obsInput">Observação pro barbeiro (opcional)</label>
+          <input type="text" id="obsInput" maxlength="120" placeholder="Ex.: quero degradê bem baixo">
           <label class="f" for="phoneInput">Seu telefone (WhatsApp)</label>
           <input type="tel" id="phoneInput" autocomplete="tel" inputmode="tel" placeholder="(12) 99999-9999" maxlength="16">
 
@@ -753,6 +759,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   var unlocked = false;
   var rescheduleId = null;
   var lastBookingId = null; // agendamento recém-criado, para cancelar na tela de sucesso
+  var lastBookingInfo = null; // dados p/ salvar no calendario
   var calYear = 2026, calMonth = 12; // mês exibido no calendário
 
   function pad(n){ return (n<10?"0":"")+n; }
@@ -907,7 +914,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         && (b.status==="confirmado");
       var entry=b.time+"="+enc(b.name||"");
       if(!isShort){
-        entry+="|"+enc(b.phone||"")+"|"+enc(b.service||"")+"|"+(Number(b.price)||0)+"|"+(b.status||"pendente")+"|"+enc(b.id||"")+"|"+enc(b.payment||"")+(b.remarcado?"|1":"");
+        entry+="|"+enc(b.phone||"")+"|"+enc(b.service||"")+"|"+(Number(b.price)||0)+"|"+(b.status||"pendente")+"|"+enc(b.id||"")+"|"+enc(b.payment||"")+"|"+(b.remarcado?"1":"")+(b.obs?"|"+enc(b.obs):"");
       }
       (byDate[b.date]=byDate[b.date]||[]).push(entry);
     }
@@ -940,6 +947,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           if(f.length>=6 && f[5]) b.id=dec(f[5]);
           if(f.length>=7) b.payment=dec(f[6]);
           if(f.length>=8 && f[7]==="1") b.remarcado=true;
+          if(f.length>=9 && f[8]) b.obs=dec(f[8]);
         }
         out.push(b);
       }
@@ -1316,24 +1324,31 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     }
     if(!selectedPayment){ formError("Escolhe a forma de pagamento: dinheiro, Pix ou cartão."); $("payWrap").scrollIntoView({behavior:"smooth",block:"center"}); return; }
     var time=selectedTime, date=selectedDate, payment=selectedPayment;
+    var obs=$("obsInput")?$("obsInput").value.trim().slice(0,120):"";
     var bookingId="b"+Date.now()+Math.floor(Math.random()*100000);
     setBusy(true,"Confirmando…");
     mutate(function(fresh){
       if(isTaken(date,time,fresh)) return "Ops! Esse horário acabou de ser reservado por outra pessoa. Escolhe outro horário livre.";
+      var futuros=fresh.bookings.filter(function(x){
+        return x.status!=="cancelado" && String(x.phone||"").replace(/\D/g,"")===c.phone.replace(/\D/g,"")
+          && slotDateTime(x.date,x.time).getTime()>Date.now();
+      });
+      if(futuros.length>=3) return "Esse telefone já tem 3 horários marcados pra frente. Se precisar de outro, remarca ou cancela um deles em \"Quer remarcar ou cancelar?\" aqui embaixo, ou chama o barbeiro no WhatsApp.";
       fresh.bookings.push({
         id:bookingId,
         date:date,time:time,service:svc.name,price:svc.price,
-        name:c.name,phone:c.phone,status:"pendente",payment:payment
+        name:c.name,phone:c.phone,status:"pendente",payment:payment,obs:obs
       });
       return null;
     }).then(function(res){
       DB=res.db; loaded=true;
       if(res.error){ selectedTime=null; renderAll(); formError(res.error); return; }
       lastBookingId=bookingId;
+      lastBookingInfo={date:date,time:time,service:svc.name,price:svc.price};
       selectedTime=null; renderAll();
       showSuccess("Horário marcado!",
         "<b>"+esc(c.name)+"</b>, seu <b>"+esc(svc.name)+"</b> ("+money(svc.price)+") ficou <b>reservado, aguardando o barbeiro confirmar</b>, para <b>"+esc(fmtDate(date))+" às "+time+"</b>. Toca no botão verde para avisar o barbeiro no WhatsApp.",
-        waLink(BARBER_WA,"Olá! Sou "+c.name+". Acabei de agendar na Giigante Cortes: "+svc.name+" ("+money(svc.price)+") no dia "+dm(date)+" ("+DOW[weekday(date)]+") às "+time+". Pagamento: "+payment+". Pode confirmar? Obrigado! (Estou ciente: se faltar sem avisar, taxa de 50%.)"),
+        waLink(BARBER_WA,"Olá! Sou "+c.name+". Acabei de agendar na Giigante Cortes: "+svc.name+" ("+money(svc.price)+") no dia "+dm(date)+" ("+DOW[weekday(date)]+") às "+time+". Pagamento: "+payment+"."+(obs?" Observação: "+obs+".":"")+" Pode confirmar? Obrigado! (Estou ciente: se faltar sem avisar, taxa de 50%.)"),
         payment==="Pix" ? svc.price : null);
     }).catch(function(){
       // banco fora do ar: o cliente não fica travado, confirma direto no WhatsApp
@@ -1350,6 +1365,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     if(on && label) b.textContent=label;
     if(!on) b.textContent = mode==="waitlist" ? "Entrar na lista de espera" : "Confirmar agendamento";
   }
+  function bookingUid(){ return "gc"+Date.now()+"@giigantecortes"; }
   function showSuccess(title,html,wa,pixValor){
     $("successTitle").textContent=title;
     $("successText").innerHTML=html;
@@ -1363,6 +1379,33 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     // o botão de cancelar só aparece quando há um agendamento recém-criado para cancelar
     $("cancelSuccessBtn").style.display = lastBookingId ? "" : "none";
     $("rescheduleSuccessBtn").style.display = lastBookingId ? "" : "none";
+    var calBox=$("calBtns");
+    if(calBox){
+      calBox.style.display = (lastBookingId && lastBookingInfo) ? "" : "none";
+      if(lastBookingInfo){
+        var ini=slotDateTime(lastBookingInfo.date,lastBookingInfo.time);
+        var fim=new Date(ini.getTime()+30*60000);
+        function fmtCal(d){ return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00"; }
+        $("gcalBtn").href="https://calendar.google.com/calendar/render?action=TEMPLATE"
+          +"&text="+encodeURIComponent("Giigante Cortes — "+lastBookingInfo.service)
+          +"&dates="+fmtCal(ini)+"/"+fmtCal(fim)
+          +"&details="+encodeURIComponent("Horário na Giigante Cortes. Se faltar sem avisar, taxa de 50% do serviço.")
+          +"&location="+encodeURIComponent("Rua 9 de Julho, nº 24 — Vila Célia, Piquete-SP");
+        $("icsBtn").onclick=function(){
+          var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Giigante Cortes//Agenda//PT","BEGIN:VEVENT",
+            "UID:"+bookingUid(),"DTSTAMP:"+fmtCal(new Date()),
+            "DTSTART:"+fmtCal(ini),"DTEND:"+fmtCal(fim),
+            "SUMMARY:Giigante Cortes — "+lastBookingInfo.service,
+            "LOCATION:Rua 9 de Julho\, nº 24 — Vila Célia\, Piquete-SP",
+            "DESCRIPTION:Horário na Giigante Cortes. Se faltar sem avisar\, taxa de 50% do serviço.",
+            "END:VEVENT","END:VCALENDAR"].join("\r\n");
+          var blob=new Blob([ics],{type:"text/calendar"});
+          var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="giigante-cortes.ics";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+        };
+      }
+    }
     $("bookForm").style.display="none";
     $("successBox").classList.add("show");
     $("formCard").scrollIntoView({behavior:"smooth",block:"center"});
@@ -1578,7 +1621,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             +(b.remarcado?'<span class="badge" style="background:#7c3aed;color:#fff">📅 Remarcado — confirmar de novo</span>':"")+"</div>"
             +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
             +(Number(b.price)>0?" · "+money(b.price):"")
-            +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
+            +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")
+            +(b.obs?"<br>📝 Obs.: <b style=\"color:var(--text)\">"+esc(b.obs)+"</b>":"")+"</div>"
             +'<div class="actions"><button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button><button type="button" class="act" data-edit="'+esc(b.id)+'">✏️ Editar / remarcar</button></div></div>';
         }).join("")
       : '<p class="empty">Aqui aparecem os clientes que marcaram e ainda estão esperando tu confirmar. É só tocar em ✓ Confirmar. Por enquanto não tem ninguém esperando — tudo confirmado ✓</p>';
@@ -1606,7 +1650,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           +'<div class="meta">Serviço: <b style="color:var(--text)">'+esc(b.service||"Não informado")+"</b>"
           +(Number(b.price)>0?" · "+money(b.price):"")
           +(b.payment?"<br>Pagamento: <b style=\"color:var(--text)\">"+esc(b.payment)+"</b>":"")
-          +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")+"</div>"
+          +"<br>Telefone: "+(b.phone?esc(b.phone):"não informado")
+          +(b.obs?"<br>📝 Obs.: <b style=\"color:var(--text)\">"+esc(b.obs)+"</b>":"")+"</div>"
           +(editingId===b.id ? editFormHtml(b) : "")
           +'<div class="actions">'
           +'<button type="button" class="act" data-edit="'+esc(b.id)+'">✏️ Editar / remarcar</button>'
@@ -2639,7 +2684,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802112";
+  var MINHA_VERSAO="1797802113";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
