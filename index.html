@@ -463,6 +463,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         <p class="day-sub" id="daySub"></p>
         <div class="times" id="times"></div>
         <button class="wait-btn" type="button" id="waitBtn">Não achou horário? Entrar na lista de espera</button>
+        <p class="day-sub" style="margin-top:8px">⏳ Lista de espera serve pra quando o horário que tu quer já tá ocupado: tu deixa teu nome e telefone, e se alguém cancelar, o barbeiro te chama no WhatsApp.</p>
       </section>
 
       <section class="card" id="formCard" aria-label="Seus dados">
@@ -502,6 +503,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
           <div id="payWrap">
             <label class="f">Forma de pagamento</label>
+            <p class="day-sub" style="margin:0 0 8px">Escolhe como tu vai pagar: pode pagar agora ou lá na barbearia, do jeito que preferir. Não precisa pagar agora pra marcar.</p>
             <div class="pay-options" id="payOptions">
               <button type="button" class="pay-btn" data-pay="Dinheiro" aria-pressed="false">Dinheiro</button>
               <button type="button" class="pay-btn" data-pay="Pix" aria-pressed="false">Pix</button>
@@ -1243,7 +1245,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   }
   function startWaitlist(time){
     setMode("waitlist");
-    toast("Lista de espera: põe teu nome e telefone aqui embaixo. Se liberar horário, o barbeiro te chama no WhatsApp.");
+    toast("⏳ Lista de espera: põe teu nome e telefone aqui embaixo. Se liberar o horário, o barbeiro te chama no WhatsApp.");
     setTimeout(function(){ var f=$("formTitle"); if(f) f.scrollIntoView({behavior:"smooth",block:"center"}); },60);
     if(time) $("waitTime").value=time;
     formError("");
@@ -2583,11 +2585,14 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     if(jaApp){ btn.style.display="none"; return; }
     btn.addEventListener("click",function(){
       if(deferredInstall){
-        deferredInstall.prompt();
-        deferredInstall.userChoice.then(function(r){
-          if(r && r.outcome==="accepted") toast("Aplicativo baixando ✓ O ícone vai aparecer na tua tela inicial");
-          deferredInstall=null;
-        }).catch(function(){ deferredInstall=null; });
+        confirmarNaPagina("📱 Baixar o aplicativo serve pra deixar a agenda na tela inicial do teu celular, igual aplicativo de verdade, sem ocupar espaço.\n\nDepois é só tocar no ícone da Giigante Cortes pra marcar, sem precisar do link.",
+          "Baixar agora","Agora não","primary",function(){
+            deferredInstall.prompt();
+            deferredInstall.userChoice.then(function(r){
+              if(r && r.outcome==="accepted") toast("Aplicativo baixando ✓ O ícone vai aparecer na tua tela inicial");
+              deferredInstall=null;
+            }).catch(function(){ deferredInstall=null; });
+          });
         return;
       }
       var ua=navigator.userAgent||"";
@@ -2595,7 +2600,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       var android=/Android/i.test(ua);
       var txtIphone="🍎 iPhone"+(ios?" (o teu ✓)":"")+":\n1. Toca no botão Compartilhar aqui embaixo no Safari (o quadradinho com a seta pra cima ⬆️)\n2. Desce a lista e toca em “Adicionar à Tela de Início”\n3. Toca em “Adicionar”";
       var txtAndroid="🤖 Android"+(android?" (o teu ✓)":"")+":\n1. Toca nos três pontinhos ⋮ lá em cima no Chrome\n2. Toca em “Adicionar à tela inicial” ou “Instalar app”\n3. Toca em “Instalar” pra confirmar";
-      var texto="📱 Pra baixar o aplicativo no celular:\n\n"+(android?txtAndroid+"\n\n"+txtIphone:txtIphone+"\n\n"+txtAndroid)+"\n\nPronto! O ícone da Giigante Cortes fica na tua tela inicial, igual aplicativo. Depois é só tocar nele pra marcar, sem precisar do link ✓";
+      var texto="📱 Baixar o aplicativo serve pra deixar a agenda na tela inicial do teu celular, igual aplicativo de verdade, sem ocupar espaço.\n\nPra baixar:\n\n"+(android?txtAndroid+"\n\n"+txtIphone:txtIphone+"\n\n"+txtAndroid)+"\n\nPronto! O ícone da Giigante Cortes fica na tua tela inicial, igual aplicativo. Depois é só tocar nele pra marcar, sem precisar do link ✓";
       confirmarNaPagina(texto,"Entendi ✓","Fechar","primary",function(){});
     });
   })();
@@ -2676,7 +2681,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802118";
+  var MINHA_VERSAO="1797802121";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
