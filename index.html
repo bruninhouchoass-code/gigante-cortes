@@ -478,6 +478,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             <button class="again" type="button" id="successPixBtn" style="margin:0">📋 Copiar Pix: (12) 99744-2379</button>
           </div>
           <a class="wa-btn" id="waConfirm" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+          <button class="again" type="button" id="rescheduleSuccessBtn" style="display:none">📅 Remarcar este agendamento</button>
           <button class="again" type="button" id="againBtn">Marcar outro horário</button>
           <button class="again danger-btn" type="button" id="cancelSuccessBtn" style="display:none">Cancelar este agendamento</button>
         </div>
@@ -508,7 +509,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
           <p class="day-sub" style="margin-top:12px">🔒 Seu nome e telefone são usados só para o agendamento e para o barbeiro te avisar. Outros clientes não veem seus dados.</p>
           <button class="big-btn" type="submit" id="submitBtn">Confirmar agendamento</button>
-          <button class="again" type="button" id="cancelWaitBtn" style="display:none">Voltar para agendar horário livre</button>
+          <button class="again" type="button" id="cancelWaitBtn" style="display:none">Voltar e escolher outro horário</button>
         </form>
       </section>
 
@@ -1356,6 +1357,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     }
     // o botão de cancelar só aparece quando há um agendamento recém-criado para cancelar
     $("cancelSuccessBtn").style.display = lastBookingId ? "" : "none";
+    $("rescheduleSuccessBtn").style.display = lastBookingId ? "" : "none";
     $("bookForm").style.display="none";
     $("successBox").classList.add("show");
     $("formCard").scrollIntoView({behavior:"smooth",block:"center"});
@@ -2295,6 +2297,24 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     setMode("booking"); formError("");
     window.scrollTo({top:0,behavior:"smooth"});
   });
+  $("rescheduleSuccessBtn").addEventListener("click",function(){
+    if(!lastBookingId) return;
+    var id=lastBookingId;
+    var b=DB.bookings.filter(function(x){return x.id===id;})[0];
+    if(!b) return;
+    confirmarNaPagina("Quer trocar seu horário de "+dm(b.date)+" às "+b.time+"? Ele só será liberado depois que você confirmar o novo.",
+      "Escolher novo horário","Voltar","primary",function(){
+        rescheduleId=id;
+        selectedTime=null;
+        lastBookingId=null;
+        $("successBox").classList.remove("show");
+        $("bookForm").style.display="";
+        setMode("booking"); formError("");
+        renderCalendar(); renderTimes();
+        document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
+        toast("Seu horário atual continua marcado. Toca no novo dia e horário livre.");
+      });
+  });
   $("cancelSuccessBtn").addEventListener("click",function(){
     if(!lastBookingId) return;
     var id=lastBookingId;
@@ -2602,7 +2622,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802109";
+  var MINHA_VERSAO="1797802110";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
