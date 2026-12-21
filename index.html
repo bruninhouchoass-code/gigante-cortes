@@ -512,7 +512,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       </section>
 
       <section class="card" aria-label="Desmarcar horário">
-        <div class="step"><span class="num">5</span><h2>Já marcou e quer desmarcar?</h2></div>
+        <div class="step"><span class="num">5</span><h2>Quer remarcar ou cancelar?</h2></div>
         <p class="day-sub">Digite o mesmo telefone que você usou para marcar. Só aparecem os horários desse telefone — mais ninguém vê os seus.</p>
         <label class="f" for="myPhoneInput">Seu telefone (WhatsApp)</label>
         <input type="tel" id="myPhoneInput" autocomplete="tel" inputmode="tel" placeholder="(12) 99999-9999" maxlength="16">
@@ -2601,7 +2601,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802107";
+  var MINHA_VERSAO="1797802108";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
