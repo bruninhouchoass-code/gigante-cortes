@@ -1454,7 +1454,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         var id=this.getAttribute("data-reschedule");
         var b=DB.bookings.filter(function(x){return x.id===id;})[0];
         if(!b) return;
-        confirmarNaPagina("Quer trocar seu horário de "+dm(b.date)+" às "+b.time+"? Ele só será liberado depois que você confirmar o novo.",
+        confirmarNaPagina("📅 Remarcar serve pra trocar esse horário por outro dia ou outra hora, sem perder tua vaga.\n\nQuer trocar seu horário de "+dm(b.date)+" às "+b.time+"? Ele só será liberado depois que você confirmar o novo.",
           "Escolher novo horário","Voltar","primary",function(){
             rescheduleId=id;
             selectedTime=null;
@@ -1470,15 +1470,18 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         var id=this.getAttribute("data-rebook");
         var b=DB.bookings.filter(function(x){return x.id===id;})[0];
         if(!b) return;
-        var names=String(b.service||"").split(" + ");
-        selectedServices=[];
-        SERVICES.forEach(function(s,i){ if(names.indexOf(s.name)>=0) selectedServices.push(i); });
-        if(b.name) $("nameInput").value=b.name;
-        if(b.phone) $("phoneInput").value=b.phone;
-        selectedTime=null;
-        renderServices(); renderCalendar(); renderTimes(); renderSummary();
-        document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
-        toast("Seu horário atual continua marcado. Serviço já escolhido ✓ Toca no novo dia e horário.");
+        confirmarNaPagina("🗓️ Marcar outro dia serve pra marcar um horário a mais, sem mexer nesse aqui.\n\nSeu horário de "+dm(b.date)+" às "+b.time+" continua marcado do mesmo jeito, e tu escolhe outro dia e horário pra vir de novo.",
+          "Marcar outro dia","Voltar","primary",function(){
+            var names=String(b.service||"").split(" + ");
+            selectedServices=[];
+            SERVICES.forEach(function(s,i){ if(names.indexOf(s.name)>=0) selectedServices.push(i); });
+            if(b.name) $("nameInput").value=b.name;
+            if(b.phone) $("phoneInput").value=b.phone;
+            selectedTime=null;
+            renderServices(); renderCalendar(); renderTimes(); renderSummary();
+            document.getElementById("calendar").scrollIntoView({behavior:"smooth",block:"center"});
+            toast("Seu horário atual continua marcado. Serviço já escolhido ✓ Toca no novo dia e horário.");
+          });
       });
     }
     var btns=$("myBookings").querySelectorAll("[data-mycancel]");
@@ -1487,7 +1490,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         var id=this.getAttribute("data-mycancel");
         var info=this.getAttribute("data-myinfo");
         var bb=DB.bookings.filter(function(x){return x.id===id;})[0];
-        confirmarNaPagina("Cancelar seu horário de "+(bb?dm(bb.date):"")+" às "+(bb?bb.time:"")+"? Essa vaga ficará livre para outra pessoa.",
+        confirmarNaPagina("❌ Cancelar serve pra desistir desse horário e liberar a vaga pra outra pessoa.\n\nCancelar seu horário de "+(bb?dm(bb.date):"")+" às "+(bb?bb.time:"")+"? Se não puder vir, cancela aqui pra não pagar a taxa de falta.",
           "Sim, cancelar","Manter horário","danger",function(){
         panelAction(function(fresh){
           var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
@@ -2673,7 +2676,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802117";
+  var MINHA_VERSAO="1797802118";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
