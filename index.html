@@ -478,7 +478,6 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           </div>
           <a class="wa-btn" id="waConfirm" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
           <div id="calBtns" style="display:none">
-            <a class="again" id="gcalBtn" target="_blank" rel="noopener" style="display:block;text-decoration:none">🗓️ Salvar no Google Agenda</a>
             <button class="again" type="button" id="icsBtn">📅 Salvar no calendário do celular</button>
           </div>
           <button class="again" type="button" id="rescheduleSuccessBtn" style="display:none">📅 Remarcar este agendamento</button>
@@ -498,8 +497,6 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           <label class="f" for="nameInput">Seu nome</label>
           <input type="text" id="nameInput" autocomplete="name" placeholder="Ex.: GIIGANTE CORTES" maxlength="60">
 
-          <label class="f" for="obsInput">Observação pro barbeiro (opcional)</label>
-          <input type="text" id="obsInput" maxlength="120" placeholder="Ex.: quero degradê bem baixo">
           <label class="f" for="phoneInput">Seu telefone (WhatsApp)</label>
           <input type="tel" id="phoneInput" autocomplete="tel" inputmode="tel" placeholder="(12) 99999-9999" maxlength="16">
 
@@ -518,6 +515,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             </div>
           </div>
 
+          <label class="f" for="obsInput">Observação pro barbeiro (opcional)</label>
+          <input type="text" id="obsInput" maxlength="120" placeholder="Ex.: quero degradê bem baixo">
           <p class="day-sub" style="margin-top:12px">🔒 Seu nome e telefone são usados só para o agendamento e para o barbeiro te avisar. Outros clientes não veem seus dados.</p>
           <button class="big-btn" type="submit" id="submitBtn">Confirmar agendamento</button>
           <button class="again" type="button" id="cancelWaitBtn" style="display:none">Voltar e escolher outro horário</button>
@@ -1381,11 +1380,6 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         var ini=slotDateTime(lastBookingInfo.date,lastBookingInfo.time);
         var fim=new Date(ini.getTime()+30*60000);
         function fmtCal(d){ return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00"; }
-        $("gcalBtn").href="https://calendar.google.com/calendar/render?action=TEMPLATE"
-          +"&text="+encodeURIComponent("Giigante Cortes — "+lastBookingInfo.service)
-          +"&dates="+fmtCal(ini)+"/"+fmtCal(fim)
-          +"&details="+encodeURIComponent("Horário na Giigante Cortes. Se faltar sem avisar, taxa de 50% do serviço.")
-          +"&location="+encodeURIComponent("Rua 9 de Julho, nº 24 — Vila Célia, Piquete-SP");
         $("icsBtn").onclick=function(){
           var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Giigante Cortes//Agenda//PT","BEGIN:VEVENT",
             "UID:"+bookingUid(),"DTSTAMP:"+fmtCal(new Date()),
@@ -2679,7 +2673,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802115";
+  var MINHA_VERSAO="1797802117";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
