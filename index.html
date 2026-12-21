@@ -1329,11 +1329,6 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     setBusy(true,"Confirmando…");
     mutate(function(fresh){
       if(isTaken(date,time,fresh)) return "Ops! Esse horário acabou de ser reservado por outra pessoa. Escolhe outro horário livre.";
-      var futuros=fresh.bookings.filter(function(x){
-        return x.status!=="cancelado" && String(x.phone||"").replace(/\D/g,"")===c.phone.replace(/\D/g,"")
-          && slotDateTime(x.date,x.time).getTime()>Date.now();
-      });
-      if(futuros.length>=3) return "Esse telefone já tem 3 horários marcados pra frente. Se precisar de outro, remarca ou cancela um deles em \"Quer remarcar ou cancelar?\" aqui embaixo, ou chama o barbeiro no WhatsApp.";
       fresh.bookings.push({
         id:bookingId,
         date:date,time:time,service:svc.name,price:svc.price,
@@ -2684,7 +2679,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802113";
+  var MINHA_VERSAO="1797802115";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
