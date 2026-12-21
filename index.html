@@ -509,7 +509,6 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
               Titular: <b>Gabriel Rodrigo da Silva Xavier Cloudwalker</b><br>
               Chave Pix (celular): <b>(12) 99744-2379</b>
               <button class="again" type="button" id="pixInfoCopyBtn" style="margin:10px 0 0">📋 Copiar Pix: (12) 99744-2379</button>
-              <p style="margin:10px 0 0;color:var(--muted);font-size:13.5px">💬 Depois de pagar, manda o comprovante pro barbeiro no <a href="https://wa.me/5512997442379?text=Oi!%20Paguei%20no%20Pix%2C%20segue%20o%20comprovante%20do%20meu%20hor%C3%A1rio%20%E2%9C%82%EF%B8%8F" target="_blank" rel="noopener" style="color:var(--gold2);font-weight:700">WhatsApp</a> pra confirmar teu horário.</p>
             </div>
           </div>
 
@@ -1359,7 +1358,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     var pixBox=$("successPix");
     if(pixBox){
       pixBox.style.display = pixValor ? "" : "none";
-      if(pixValor) $("successPixText").textContent="Titular: Gabriel Rodrigo da Silva Xavier Cloudwalker. Chave Pix (celular): (12) 99744-2379. Copia a chave aqui embaixo e paga "+money(pixValor)+" agora, ou paga lá na barbearia. Como preferir. Depois de pagar, manda o comprovante pro barbeiro no WhatsApp pra confirmar teu horário.";
+      if(pixValor) $("successPixText").textContent="Titular: Gabriel Rodrigo da Silva Xavier Cloudwalker. Chave Pix (celular): (12) 99744-2379. Copia a chave aqui embaixo e paga "+money(pixValor)+" agora, ou paga lá na barbearia. Como preferir.";
     }
     // o botão de cancelar só aparece quando há um agendamento recém-criado para cancelar
     $("cancelSuccessBtn").style.display = lastBookingId ? "" : "none";
@@ -2640,7 +2639,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802111";
+  var MINHA_VERSAO="1797802112";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
