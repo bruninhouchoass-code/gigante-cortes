@@ -2158,14 +2158,17 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       var tomStr=tom.getFullYear()+"-"+pad(tom.getMonth()+1)+"-"+pad(tom.getDate());
       when = nextSlotInfo.date===tomStr ? "amanhã" : DOW[weekday(nextSlotInfo.date)];
     }
-    var livres=0, dd=new Date(todayStr()+"T12:00:00"), limite=(todayStr()<="2026-12-24")?"2026-12-24":addDaysStr(todayStr(),7);
+    var hojeStr=todayStr();
+    var limite=hojeStr<="2026-12-24" ? "2026-12-24" : (hojeStr<="2026-12-31" ? "2026-12-31" : addDaysStr(hojeStr,7));
+    var livres=0, dd=new Date(hojeStr+"T12:00:00");
     while(true){
       var ds2=dateStr(dd.getFullYear(),dd.getMonth()+1,dd.getDate());
       if(ds2>limite) break;
       if(!isClosed(ds2) && !isPastDay(ds2)) livres+=freeCount(ds2);
       dd.setDate(dd.getDate()+1);
     }
-    var restam=livres>0 ? " · restam "+livres+(livres===1?" horário":" horários")+(todayStr()<="2026-12-24"?" até a véspera":" essa semana") : "";
+    var periodo=hojeStr<="2026-12-24" ? " até a véspera de Natal" : (hojeStr<="2026-12-31" ? " até a véspera de Ano Novo" : " essa semana");
+    var restam=livres>0 ? " · restam "+livres+(livres===1?" horário":" horários")+periodo : "";
     el.innerHTML="🔥 CORRE! Próxima vaga "+when+" "+dm(nextSlotInfo.date)+" às "+nextSlotInfo.time+" ✂️<br><span style=\"font-size:13px;letter-spacing:.04em\">👉 TOCA AQUI PRA MARCAR 👈"+restam+"</span>";
   }
   function renderCountdown(){
@@ -2694,7 +2697,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802122";
+  var MINHA_VERSAO="1797802123";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
