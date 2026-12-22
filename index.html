@@ -841,7 +841,17 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       var list=[];
       for(var t=ini;t<=fim;t+=30) list.push(pad(Math.floor(t/60)%24)+":"+pad(t%60));
       var out=[];
-      for(var i=0;i<list.length;i++){ if(list[i]==="12:30"||list[i]==="13:00") continue; if(list[i]==="13:30" && list.indexOf("12:00")>=0) out.push("ALMOCO"); out.push(list[i]); }
+      var vespera=isDecDay(ds,24)||isDecDay(ds,31); // almoco depois das 12:30, volta 14:00
+      for(var i=0;i<list.length;i++){
+        if(vespera){
+          if(list[i]==="13:00"||list[i]==="13:30") continue;
+          if(list[i]==="14:00" && list.indexOf("12:30")>=0) out.push("ALMOCO");
+        }else{
+          if(list[i]==="12:30"||list[i]==="13:00") continue;
+          if(list[i]==="13:30" && list.indexOf("12:00")>=0) out.push("ALMOCO");
+        }
+        out.push(list[i]);
+      }
       return out;
     }
     if((isDecDay(ds,22)||isDecDay(ds,28))) return ["06:00","07:00","08:00","09:00","10:00","11:00","ALMOCO","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00","23:00","00:00"];
@@ -2015,7 +2025,10 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             if(x.date!==panelDate || x.status==="cancelado") return false;
             var tp=x.time.split(":"), m=+tp[0]*60+ +tp[1];
             if(m<360) m+=1440;
-            var almoco=(x.time==="12:30"||x.time==="13:00") && ini<=720 && fim>=810;
+            var vespera=isDecDay(panelDate,24)||isDecDay(panelDate,31);
+            var almoco=vespera
+              ? ((x.time==="13:00"||x.time==="13:30") && ini<=750 && fim>=840)
+              : ((x.time==="12:30"||x.time==="13:00") && ini<=720 && fim>=810);
             return m<ini || m>fim || almoco;
           });
           if(cortados.length){
@@ -2681,7 +2694,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802121";
+  var MINHA_VERSAO="1797802122";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
