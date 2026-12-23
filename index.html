@@ -480,6 +480,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
           <a class="wa-btn" id="waConfirm" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
           <div id="calBtns" style="display:none">
             <button class="again" type="button" id="icsBtn">📅 Salvar no calendário do celular</button>
+            <p class="day-sub" style="margin:4px 0 0">Serve pra teu celular te avisar sozinho: 2 horas antes e 30 minutos antes do horário.</p>
           </div>
           <button class="again" type="button" id="rescheduleSuccessBtn" style="display:none">📅 Remarcar este agendamento</button>
           <button class="again" type="button" id="againBtn">Marcar outro horário</button>
@@ -577,6 +578,12 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="stats" id="statsResumo" style="margin-top:12px"></div></div>
       <h3 id="pendTitle" class="collapsible" data-sec="secPendBody">⏳ Aguardando confirmação <span class="arrow">▾</span></h3><div id="secPendBody" class="sec-body"><div id="panelPending"></div></div>
+
+      <h3 id="lembretesTitle" class="collapsible" data-sec="secLembretesBody">⏰ Lembretes de hoje <span class="arrow">▾</span></h3>
+      <div id="secLembretesBody" class="sec-body">
+      <p class="day-sub" style="margin:4px 0 8px">Serve pra chamar quem tem horário hoje: toca no botão, abre o WhatsApp da pessoa com a mensagem pronta, é só enviar.</p>
+      <div id="panelLembretes"></div>
+      </div>
 
       <h3 id="bookingsTitle" class="collapsible closed-sec" data-sec="secBookingsBody">💈 Agendamentos do dia <span class="arrow">▾</span></h3>
       <div id="secBookingsBody" class="sec-body hidden-sec">
@@ -1399,6 +1406,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             "SUMMARY:Giigante Cortes — "+lastBookingInfo.service,
             "LOCATION:Rua 9 de Julho\, nº 24 — Vila Célia\, Piquete-SP",
             "DESCRIPTION:Horário na Giigante Cortes. Se faltar sem avisar\, taxa de 50% do serviço.",
+            "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Giigante Cortes: teu horário é daqui a 2 horas","TRIGGER:-PT2H","END:VALARM",
+            "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Giigante Cortes: teu horário é daqui a 30 minutos","TRIGGER:-PT30M","END:VALARM",
             "END:VEVENT","END:VCALENDAR"].join("\r\n");
           var blob=new Blob([ics],{type:"text/calendar"});
           var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="giigante-cortes.ics";
@@ -1630,6 +1639,34 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
             +'<div class="actions"><button type="button" class="act confirm" data-confirm="'+esc(b.id)+'">✓ Confirmar</button><button type="button" class="act" data-edit="'+esc(b.id)+'">✏️ Editar / remarcar</button></div></div>';
         }).join("")
       : '<p class="empty">Aqui aparecem os clientes que marcaram e ainda estão esperando tu confirmar. É só tocar em ✓ Confirmar. Por enquanto não tem ninguém esperando — tudo confirmado ✓</p>';
+
+    // lembretes de hoje: quem ainda vem hoje, em ordem, 1 toque pro WhatsApp
+    var hoje=todayStr(), agora=Date.now();
+    var lembretes=DB.bookings.filter(function(b){
+      return b.status!=="cancelado" && b.date===hoje && slotDateTime(b.date,b.time).getTime()>agora;
+    }).sort(function(a,b){ return slotDateTime(a.date,a.time)-slotDateTime(b.date,b.time); });
+    var enviados={};
+    try{ enviados=JSON.parse(localStorage.getItem("gc-lembretes-"+hoje)||"{}"); }catch(e){}
+    $("lembretesTitle").innerHTML="⏰ Lembretes de hoje ("+lembretes.length+') <span class="arrow">▾</span>';
+    $("panelLembretes").innerHTML = lembretes.length
+      ? lembretes.map(function(b){
+          var faltamMin=Math.round((slotDateTime(b.date,b.time).getTime()-agora)/60000);
+          var faltam=faltamMin<60 ? "faltam "+faltamMin+" min"
+            : "faltam "+Math.floor(faltamMin/60)+"h"+(faltamMin%60?(" "+(faltamMin%60)+"min"):"");
+          var hasPhone=String(b.phone||"").replace(/\D/g,"").length>=10;
+          var ja=enviados[b.id];
+          return '<div class="booking"><div class="top"><span class="time">'+esc(b.time)+'</span>'
+            +'<span class="who">'+esc(b.name||"Sem nome")+'</span>'
+            +'<span class="badge '+(ja?"conf":"pend")+'">'+(ja?"Lembrete mandado ✓":faltam)+"</span></div>"
+            +'<div class="meta">'+esc(b.service||"Serviço não informado")
+            +(b.obs?"<br>📝 Obs.: <b style=\"color:var(--text)\">"+esc(b.obs)+"</b>":"")+"</div>"
+            +'<div class="actions">'
+            +(hasPhone
+              ? '<a class="act remind" target="_blank" rel="noopener" data-lembrete="'+esc(b.id)+'" href="'+waLink(b.phone,reminderText(b))+'">📲 Mandar lembrete no WhatsApp</a>'
+              : '<span class="meta">Sem telefone pra mandar lembrete</span>')
+            +"</div></div>";
+        }).join("")
+      : '<p class="empty">Ninguém mais tem horário hoje. Quando tiver, aparece aqui em ordem pra tu mandar o lembrete com 1 toque.</p>';
 
     // agendamentos / lembretes do dia
     $("bookingsTitle").innerHTML="💈 Agendamentos e lembretes — "+fmtDateShort(panelDate)+' <span class="arrow">▾</span>';
@@ -1871,6 +1908,14 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     }
 
 
+    on("[data-lembrete]",function(){
+      var id=this.getAttribute("data-lembrete"), chave="gc-lembretes-"+todayStr();
+      try{
+        var env=JSON.parse(localStorage.getItem(chave)||"{}"); env[id]=1;
+        localStorage.setItem(chave,JSON.stringify(env));
+      }catch(e){}
+      setTimeout(renderPanel,400);
+    });
     on("[data-seenall]",function(){
       try{ localStorage.setItem("gc-vistos",JSON.stringify(DB.bookings.map(function(b){return b.id;}))); }catch(e){}
       renderPanel(); toast("Pronto, marcados como vistos ✓");
@@ -2697,7 +2742,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802123";
+  var MINHA_VERSAO="1797802124";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
