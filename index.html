@@ -389,12 +389,74 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   .actions{gap:6px}
   .act{padding:8px 11px;min-height:40px;font-size:13.5px}
   .empty{padding:9px 2px}
+
+  /* ===== PREVIA ANO NOVO (teste) ===== */
+  .pisca i:nth-child(4n+1){background:radial-gradient(circle at 35% 35%,#fff8dc,#e8c96a 60%);box-shadow:0 0 14px 4px rgba(232,201,106,.85)}
+  .pisca i:nth-child(4n+2){background:radial-gradient(circle at 35% 35%,#ffffff,#dfe9ff 60%);box-shadow:0 0 14px 4px rgba(255,255,255,.8)}
+  .pisca i:nth-child(4n+3){background:radial-gradient(circle at 35% 35%,#ffe9a8,#c9a227 60%);box-shadow:0 0 14px 4px rgba(201,162,39,.85)}
+  .pisca i:nth-child(4n+4){background:radial-gradient(circle at 35% 35%,#d9ecff,#5aa2ff 60%);box-shadow:0 0 14px 4px rgba(90,162,255,.8)}
+  .pisca:after{background:linear-gradient(90deg,rgba(232,201,106,.55),rgba(255,255,255,.5),rgba(90,162,255,.5),rgba(232,201,106,.55));background-size:200% 100%}
+  #fogos{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+  #fogos i{position:absolute;top:-4vh;width:5px;height:5px;border-radius:50%;opacity:0;animation:cairFaisca linear infinite}
+  @keyframes cairFaisca{0%{transform:translateY(0) scale(1);opacity:0}8%{opacity:1}100%{transform:translateY(108vh) translateX(4vw) scale(.4);opacity:0}}
+  #natalBanner{background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(255,255,255,.10),rgba(90,162,255,.18),rgba(201,162,39,.22));background-size:220% 100%;animation:brilhoAnoNovo 3.4s ease-in-out infinite alternate;border:1px solid rgba(232,201,106,.75);font-size:16px}
+  @keyframes brilhoAnoNovo{from{background-position:0% 50%}to{background-position:100% 50%}}
+  .ano2027{font-weight:900;letter-spacing:.06em;background:linear-gradient(90deg,#c9a227,#fff3c4,#e8c96a,#ffffff,#c9a227);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilhoAnoNovo 2.6s linear infinite}
+
+  /* ===== PREVIA ANO NOVO v2: sem cordinha, fogos de verdade ===== */
+  .pisca{display:none!important}
+  #fogosCanvas{position:absolute;top:0;left:0;right:0;height:46vh;pointer-events:none;z-index:6}
+  .ano-hero{text-align:center;padding:26px 10px 8px;position:relative;z-index:2}
+  .ano-hero .feliz{font-family:'Playfair Display',serif;font-size:clamp(24px,6vw,38px);letter-spacing:.14em;text-transform:uppercase;color:#f5e6b8;text-shadow:0 0 18px rgba(232,201,106,.65)}
+  .ano-hero .numero{font-size:clamp(74px,20vw,150px);line-height:1;font-weight:900;letter-spacing:.04em;
+    background:linear-gradient(100deg,#8a6d14 0%,#c9a227 22%,#fff3c4 42%,#ffffff 50%,#fff3c4 58%,#c9a227 78%,#8a6d14 100%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:brilhoAnoNovo 2.8s linear infinite;filter:drop-shadow(0 0 22px rgba(232,201,106,.45))}
+  .ano-hero .sub{color:#e9dfc4;opacity:.92;font-size:15px;margin-top:4px}
+  .ano-hero .estrelas{color:#e8c96a;letter-spacing:.5em;font-size:15px;text-shadow:0 0 12px rgba(232,201,106,.9);animation:pulsaEstrela 1.6s ease-in-out infinite alternate}
+  @keyframes pulsaEstrela{from{opacity:.45}to{opacity:1}}
+
+  /* v3: 2027 menor, relogio da virada, confete */
+  .ano-hero{padding:16px 10px 4px}
+  .ano-hero .numero{font-size:clamp(52px,13vw,92px)}
+  .ano-hero .feliz{font-size:clamp(19px,4.6vw,28px)}
+  .relogio{display:flex;justify-content:center;gap:8px;margin:12px auto 4px;flex-wrap:wrap}
+  .relogio .casa{min-width:62px;padding:8px 6px 6px;border:1px solid rgba(232,201,106,.65);border-radius:14px;
+    background:linear-gradient(180deg,rgba(201,162,39,.20),rgba(0,0,0,.35));box-shadow:0 0 16px rgba(201,162,39,.25) inset,0 4px 14px rgba(0,0,0,.35)}
+  .relogio .num{font-size:30px;font-weight:900;line-height:1;color:#fff3c4;text-shadow:0 0 14px rgba(232,201,106,.8);font-variant-numeric:tabular-nums}
+  .relogio .rot{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#e8c96a;margin-top:4px}
+  .relogio .sep{align-self:center;font-size:26px;font-weight:900;color:#e8c96a;animation:pulsaEstrela 1s steps(2) infinite}
+  #confete{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+  #confete i{position:absolute;top:-4vh;border-radius:2px;opacity:0;animation:cairConfete linear infinite}
+  @keyframes cairConfete{0%{transform:translateY(0) rotate(0deg);opacity:0}6%{opacity:1}100%{transform:translateY(110vh) translateX(6vw) rotate(720deg);opacity:.15}}
+
+  /* v5: ceu estrelado atras de tudo */
+  #estrelas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+    background:radial-gradient(ellipse at 50% -10%,rgba(58,80,160,.35),transparent 55%),
+               radial-gradient(ellipse at 85% 15%,rgba(201,162,39,.14),transparent 45%)}
+  #estrelas i{position:absolute;border-radius:50%;background:#fff;animation:piscaEstrela ease-in-out infinite alternate}
+  @keyframes piscaEstrela{from{opacity:.15;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <svg class="canto canto-esq" viewBox="0 0 120 120" fill="none" stroke="#c9a227" stroke-width="2" aria-hidden="true"><path d="M4 116 V34 Q4 4 34 4 H116"/><path d="M14 116 V40 Q14 14 40 14 H116" stroke-width="1"/><circle cx="34" cy="34" r="3" fill="#c9a227" stroke="none"/><path d="M34 22 q14 2 12 12 q-2 8 -10 6 q-7 -2 -4 -9 q2 -5 7 -3"/><path d="M22 34 q2 14 12 12 q8 -2 6 -10 q-2 -7 -9 -4 q-5 2 -3 7"/><circle cx="58" cy="14" r="2" fill="#c9a227" stroke="none"/><circle cx="14" cy="58" r="2" fill="#c9a227" stroke="none"/></svg>
 <svg class="canto canto-dir" viewBox="0 0 120 120" fill="none" stroke="#c9a227" stroke-width="2" aria-hidden="true"><path d="M4 116 V34 Q4 4 34 4 H116"/><path d="M14 116 V40 Q14 14 40 14 H116" stroke-width="1"/><circle cx="34" cy="34" r="3" fill="#c9a227" stroke="none"/><path d="M34 22 q14 2 12 12 q-2 8 -10 6 q-7 -2 -4 -9 q2 -5 7 -3"/><path d="M22 34 q2 14 12 12 q8 -2 6 -10 q-2 -7 -9 -4 q-5 2 -3 7"/><circle cx="58" cy="14" r="2" fill="#c9a227" stroke="none"/><circle cx="14" cy="58" r="2" fill="#c9a227" stroke="none"/></svg>
+
+<div id="estrelas" aria-hidden="true"></div>
+<canvas id="fogosCanvas" aria-hidden="true"></canvas>
+<div class="ano-hero" aria-hidden="true">
+  <div class="estrelas">✦ ✦ ✦</div>
+  <div class="feliz">Feliz Ano Novo</div>
+  <div class="numero">2027</div>
+  <div class="sub">🎆 Que o ano novo venha com muito estilo ✂️</div>
+  <div class="relogio" id="relogioVirada">
+    <div class="casa"><div class="num" id="relDias">–</div><div class="rot">dias</div></div><div class="sep">:</div>
+    <div class="casa"><div class="num" id="relHoras">–</div><div class="rot">horas</div></div><div class="sep">:</div>
+    <div class="casa"><div class="num" id="relMin">–</div><div class="rot">min</div></div><div class="sep">:</div>
+    <div class="casa"><div class="num" id="relSeg">–</div><div class="rot">seg</div></div>
+  </div>
+</div>
 
 <div class="pisca" id="pisca" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <header>
@@ -2282,6 +2344,169 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   /* pisca em sequencia: cada luzinha acende um pouquinho depois da anterior */
   (function(){var pz=$("pisca");if(!pz)return;var luzes=pz.querySelectorAll("i");for(var k=0;k<luzes.length;k++){luzes[k].style.setProperty("--d",(k*0.1)+"s");}})();
 
+  var ENFEITE_ANO_NOVO=(function(){ var h=todayStr(); return h>="2026-12-25" && h<="2027-01-01"; })();
+  if(!ENFEITE_ANO_NOVO){
+    ["fogosCanvas","estrelas"].forEach(function(id){ var e=$(id); if(e) e.style.display="none"; });
+    var hero=document.querySelector(".ano-hero"); if(hero) hero.style.display="none";
+  }
+  (function(){
+    if(!ENFEITE_ANO_NOVO) return;
+    var cv=$("fogosCanvas"); if(!cv) return;
+    var ctx=cv.getContext("2d"), W,H,parts=[],foguetes=[],claros=[];
+    var cores=["#e8c96a","#ffffff","#c9a227","#5aa2ff","#fff3c4","#ffd76a","#ff9d5c"];
+    function tamanho(){ W=cv.width=window.innerWidth; H=cv.height=Math.round(window.innerHeight*0.46); }
+    tamanho(); window.addEventListener("resize",tamanho);
+    function lancar(){
+      foguetes.push({x:W*(0.10+Math.random()*0.80),y:H+8,vy:-(H*0.013+Math.random()*H*0.005),
+        vx:(Math.random()-0.5)*0.7,alvo:H*(0.16+Math.random()*0.40),
+        cor:cores[Math.floor(Math.random()*cores.length)],rastro:[]});
+    }
+    function explodir(x,y,cor){
+      var tipo=Math.random();
+      claros.push({x:x,y:y,cor:cor,idade:0,vida:14,raio:26+Math.random()*30});
+      if(tipo<0.38){ // peonia: esfera cheia
+        for(var k=0;k<150;k++){
+          var a=Math.random()*Math.PI*2, v=Math.pow(Math.random(),0.45)*5.6;
+          parts.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,cor:Math.random()<0.22?"#ffffff":cor,
+            vida:62+Math.random()*38,idade:0,tam:1.3+Math.random()*1.9,grav:0.038,arrasto:0.982,pisca:0.25});
+        }
+      }else if(tipo<0.66){ // chorao: cai devagar, vida longa, dourado
+        for(var k=0;k<120;k++){
+          var a=Math.random()*Math.PI*2, v=1.2+Math.random()*3.6;
+          parts.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.6,cor:Math.random()<0.5?"#ffd76a":"#fff3c4",
+            vida:105+Math.random()*55,idade:0,tam:1.2+Math.random()*1.5,grav:0.052,arrasto:0.972,pisca:0.45});
+        }
+      }else if(tipo<0.86){ // anel certinho
+        var v0=4.4+Math.random()*1.1;
+        for(var k=0;k<110;k++){
+          var a=(k/110)*Math.PI*2;
+          parts.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*v0,vy:Math.sin(a)*v0,cor:cor,
+            vida:66+Math.random()*16,idade:0,tam:1.5+Math.random()*1.4,grav:0.034,arrasto:0.984,pisca:0.15});
+        }
+      }else{ // dupla: nucleo branco + esfera colorida
+        for(var k=0;k<70;k++){
+          var a=Math.random()*Math.PI*2, v=Math.pow(Math.random(),0.5)*2.4;
+          parts.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,cor:"#ffffff",
+            vida:48+Math.random()*26,idade:0,tam:1.2+Math.random()*1.5,grav:0.036,arrasto:0.982,pisca:0.3});
+        }
+        for(var k=0;k<120;k++){
+          var a=Math.random()*Math.PI*2, v=3.4+Math.random()*2.4;
+          parts.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,cor:cor,
+            vida:70+Math.random()*34,idade:0,tam:1.3+Math.random()*1.8,grav:0.038,arrasto:0.982,pisca:0.25});
+        }
+      }
+    }
+    function quadro(){
+      ctx.globalCompositeOperation="destination-out";
+      ctx.fillStyle="rgba(0,0,0,0.20)"; ctx.fillRect(0,0,W,H); // rastro desvanecendo
+      ctx.globalCompositeOperation="lighter";
+      ctx.lineCap="round";
+      for(var c=claros.length-1;c>=0;c--){
+        var cl=claros[c]; cl.idade++;
+        var resto=1-cl.idade/cl.vida;
+        if(resto<=0){ claros.splice(c,1); continue; }
+        var g=ctx.createRadialGradient(cl.x,cl.y,0,cl.x,cl.y,cl.raio*(2-resto));
+        g.addColorStop(0,"rgba(255,255,255,"+(0.5*resto)+")");
+        g.addColorStop(0.35,cl.cor);
+        g.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.globalAlpha=0.55*resto; ctx.fillStyle=g;
+        ctx.beginPath(); ctx.arc(cl.x,cl.y,cl.raio*(2-resto),0,7); ctx.fill(); ctx.globalAlpha=1;
+      }
+      for(var i=foguetes.length-1;i>=0;i--){
+        var f=foguetes[i];
+        f.rastro.push({x:f.x,y:f.y}); if(f.rastro.length>9) f.rastro.shift();
+        f.x+=f.vx; f.y+=f.vy; f.vy+=0.055;
+        for(var r=0;r<f.rastro.length;r++){
+          var t=f.rastro[r], alfa=(r+1)/f.rastro.length;
+          ctx.globalAlpha=alfa*0.75; ctx.fillStyle="#ffd76a";
+          ctx.beginPath(); ctx.arc(t.x+(Math.random()-0.5)*2,t.y,1.7*alfa,0,7); ctx.fill();
+        }
+        ctx.globalAlpha=1; ctx.fillStyle="#ffffff";
+        ctx.beginPath(); ctx.arc(f.x,f.y,2.3,0,7); ctx.fill();
+        if(f.vy>=-1.6 || f.y<=f.alvo){ explodir(f.x,f.y,f.cor); foguetes.splice(i,1); }
+      }
+      for(var j=parts.length-1;j>=0;j--){
+        var p=parts[j]; p.idade++;
+        p.px=p.x; p.py=p.y;
+        p.vx*=p.arrasto; p.vy=p.vy*p.arrasto+p.grav;
+        p.x+=p.vx; p.y+=p.vy;
+        var resto=1-p.idade/p.vida;
+        if(resto<=0){ parts.splice(j,1); continue; }
+        var brilho=resto<0.35 ? (Math.random()<p.pisca?1:0.12) : 1; // pisca no final
+        ctx.globalAlpha=Math.min(1,resto*1.6)*brilho;
+        ctx.strokeStyle=p.cor; ctx.lineWidth=p.tam;
+        ctx.beginPath(); ctx.moveTo(p.px-p.vx*1.7,p.py-p.vy*1.7); ctx.lineTo(p.x,p.y); ctx.stroke();
+        ctx.fillStyle="#ffffff";
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.tam*0.55,0,7); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+      requestAnimationFrame(quadro);
+    }
+    quadro();
+    for(var b=0;b<5;b++) setTimeout(lancar,b*300);
+    setInterval(function(){
+      lancar(); setTimeout(lancar,260);
+      if(Math.random()<0.6) setTimeout(lancar,540);
+    },1150);
+  })();
+  (function(){
+    var fg=$("fogos"); if(!fg) return;
+    var cores=["#e8c96a","#ffffff","#c9a227","#5aa2ff","#fff3c4"];
+    for(var k=0;k<42;k++){
+      var i=document.createElement("i");
+      i.style.left=(Math.random()*100)+"vw";
+      i.style.background=cores[k%cores.length];
+      i.style.boxShadow="0 0 10px 2px "+cores[k%cores.length];
+      i.style.animationDuration=(3.2+Math.random()*4.5)+"s";
+      i.style.animationDelay=(-Math.random()*7)+"s";
+      var tam=3+Math.random()*4; i.style.width=tam+"px"; i.style.height=tam+"px";
+      fg.appendChild(i);
+    }
+  })();
+  (function(){
+    if(!ENFEITE_ANO_NOVO) return;
+    function pad2(n){ return (n<10?"0":"")+n; }
+    function tique(){
+      var falta=new Date("2027-01-01T00:00:00")-new Date();
+      if(falta<0) falta=0;
+      var seg=Math.floor(falta/1000);
+      var d=Math.floor(seg/86400), h=Math.floor(seg%86400/3600), m=Math.floor(seg%3600/60), ss=seg%60;
+      var e;
+      if(e=$("relDias")) e.textContent=pad2(d);
+      if(e=$("relHoras")) e.textContent=pad2(h);
+      if(e=$("relMin")) e.textContent=pad2(m);
+      if(e=$("relSeg")) e.textContent=pad2(ss);
+    }
+    tique(); setInterval(tique,1000);
+    var cf=null; if(!cf) return;
+    var cores=["#e8c96a","#ffffff","#c9a227","#fff3c4","#5aa2ff"];
+    for(var k=0;k<70;k++){
+      var i=document.createElement("i");
+      i.style.left=(Math.random()*100)+"vw";
+      i.style.background=cores[k%cores.length];
+      i.style.width=(5+Math.random()*6)+"px";
+      i.style.height=(8+Math.random()*9)+"px";
+      i.style.animationDuration=(3.6+Math.random()*4.2)+"s";
+      i.style.animationDelay=(-Math.random()*8)+"s";
+      cf.appendChild(i);
+    }
+  })();
+  (function(){
+    if(!ENFEITE_ANO_NOVO) return;
+    var ceu=$("estrelas"); if(!ceu) return;
+    for(var k=0;k<340;k++){
+      var i=document.createElement("i");
+      var tam=Math.random()<0.12?3:(Math.random()<0.45?2:1.3);
+      i.style.left=(Math.random()*100)+"vw";
+      i.style.top=(Math.random()*100)+"vh";
+      i.style.width=tam+"px"; i.style.height=tam+"px";
+      if(Math.random()<0.3){ i.style.background="#ffe9a8"; i.style.boxShadow="0 0 7px 1px rgba(232,201,106,.9)"; }
+      else i.style.boxShadow="0 0 5px 1px rgba(255,255,255,.75)";
+      i.style.animationDuration=(1.1+Math.random()*2.6)+"s";
+      i.style.animationDelay=(-Math.random()*3)+"s";
+      ceu.appendChild(i);
+    }
+  })();
   function renderNatal(){
     var el=$("natalBanner"); if(!el) return;
     var today=todayStr();
@@ -2289,7 +2514,9 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       el.style.display="none";
     }else if(today<="2027-01-01"){
       el.style.display="";
-      el.innerHTML="🎆 A <b>Giigante Cortes</b> deseja um <b>Feliz Ano Novo</b>! Que 2027 venha com muito estilo ✂️";
+      var diasAno=Math.ceil((new Date("2027-01-01T00:00:00")-new Date())/86400000);
+      el.innerHTML="🎆 A <b>Giigante Cortes</b> deseja um <b>Feliz Ano Novo</b>! Que <span class=\"ano2027\">2027</span> venha com muito estilo ✂️"
+        +(diasAno>0?"<br><span style=\"font-size:13px;opacity:.9\">⏳ Faltam "+diasAno+(diasAno===1?" dia":" dias")+" pra virada — garante teu horário!</span>":"");
     }else{
       el.style.display="none";
       var pz=$("pisca"); if(pz) pz.style.display="none";
@@ -2741,7 +2968,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802125";
+  var MINHA_VERSAO="1797802126";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
