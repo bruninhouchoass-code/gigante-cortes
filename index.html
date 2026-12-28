@@ -405,8 +405,8 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 
   /* ===== PREVIA ANO NOVO v2: sem cordinha, fogos de verdade ===== */
   .pisca{display:none!important}
-  #fogosCanvas{position:absolute;top:0;left:0;right:0;height:46vh;pointer-events:none;z-index:6}
-  .ano-hero{text-align:center;padding:26px 10px 8px;position:relative;z-index:2}
+  #fogosCanvas{position:absolute;top:0;left:0;right:0;height:46vh;pointer-events:none;z-index:1;opacity:.72}
+  .ano-hero{text-align:center;padding:26px 10px 8px;position:relative;z-index:3;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.8)}
   .ano-hero .feliz{font-family:'Playfair Display',serif;font-size:clamp(24px,6vw,38px);letter-spacing:.14em;text-transform:uppercase;color:#f5e6b8;text-shadow:0 0 18px rgba(232,201,106,.65)}
   .ano-hero .numero{font-size:clamp(74px,20vw,150px);line-height:1;font-weight:900;letter-spacing:.04em;
     background:linear-gradient(100deg,#8a6d14 0%,#c9a227 22%,#fff3c4 42%,#ffffff 50%,#fff3c4 58%,#c9a227 78%,#8a6d14 100%);
@@ -422,7 +422,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
   .ano-hero .feliz{font-size:clamp(19px,4.6vw,28px)}
   .relogio{display:flex;justify-content:center;gap:8px;margin:12px auto 4px;flex-wrap:wrap}
   .relogio .casa{min-width:62px;padding:8px 6px 6px;border:1px solid rgba(232,201,106,.65);border-radius:14px;
-    background:linear-gradient(180deg,rgba(201,162,39,.20),rgba(0,0,0,.35));box-shadow:0 0 16px rgba(201,162,39,.25) inset,0 4px 14px rgba(0,0,0,.35)}
+    background:linear-gradient(180deg,rgba(30,24,8,.88),rgba(0,0,0,.88));box-shadow:0 0 16px rgba(201,162,39,.25) inset,0 4px 14px rgba(0,0,0,.35)}
   .relogio .num{font-size:30px;font-weight:900;line-height:1;color:#fff3c4;text-shadow:0 0 14px rgba(232,201,106,.8);font-variant-numeric:tabular-nums}
   .relogio .rot{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#e8c96a;margin-top:4px}
   .relogio .sep{align-self:center;font-size:26px;font-weight:900;color:#e8c96a;animation:pulsaEstrela 1s steps(2) infinite}
@@ -2445,11 +2445,11 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       requestAnimationFrame(quadro);
     }
     quadro();
-    for(var b=0;b<5;b++) setTimeout(lancar,b*300);
+    for(var b=0;b<3;b++) setTimeout(lancar,b*420);
     setInterval(function(){
-      lancar(); setTimeout(lancar,260);
-      if(Math.random()<0.6) setTimeout(lancar,540);
-    },1150);
+      lancar();
+      if(Math.random()<0.45) setTimeout(lancar,520);
+    },1750);
   })();
   (function(){
     var fg=$("fogos"); if(!fg) return;
@@ -2515,7 +2515,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     if(today<="2026-12-24"){
       el.style.display="none";
     }else if(today<="2027-01-01"){
-      el.style.display="";
+      el.style.display="none"; // letreiro do topo ja deseja Feliz Ano Novo
       var diasAno=Math.ceil((new Date("2027-01-01T00:00:00")-new Date())/86400000);
       el.innerHTML="🎆 A <b>Giigante Cortes</b> deseja um <b>Feliz Ano Novo</b>! Que <span class=\"ano2027\">2027</span> venha com muito estilo ✂️"
         +(diasAno>0?"<br><span style=\"font-size:13px;opacity:.9\">⏳ Faltam "+diasAno+(diasAno===1?" dia":" dias")+" pra virada — garante teu horário!</span>":"");
@@ -2970,7 +2970,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802127";
+  var MINHA_VERSAO="1797802128";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
