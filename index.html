@@ -1646,8 +1646,22 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     if(slots.length) return {open:slots[0],close:slots[slots.length-1]};
     return {open:"08:30",close:"20:00"};
   }
+  var historicoResetTentado="";
   function renderPanel(){
     if(!unlocked) return;
+    // historico de desmarcados reseta todo domingo (a partir de 10/01/2027; o de 03/01 nao reseta)
+    (function(){
+      var hoje=todayStr(), d=new Date(hoje+"T12:00:00");
+      if(d.getDay()!==0 || hoje<="2027-01-03") return;
+      if(historicoResetTentado===hoje) return;
+      var antigos=(DB.trash||[]).some(function(t){ return String(t.deletedAt||"").slice(0,10)<hoje; });
+      if(!antigos) return;
+      historicoResetTentado=hoje;
+      panelAction(function(fresh){
+        fresh.trash=(fresh.trash||[]).filter(function(t){ return String(t.deletedAt||"").slice(0,10)>=hoje; });
+        return null;
+      },"Histórico de desmarcados resetado pra nova semana ✓");
+    })();
     // seletor de dia: meses seguintes andando sozinhos (ate 12 meses pra frente)
     var opts="";
     var panelDays=diasAgenda();
@@ -3024,7 +3038,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802130";
+  var MINHA_VERSAO="1797802131";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
