@@ -752,7 +752,12 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <h3 id="secAval" class="collapsible closed-sec" data-sec="secAvalBody">⭐ Avaliações pra aprovar <span class="arrow">▾</span></h3>
       <div id="secAvalBody" class="sec-body hidden-sec">
       <div id="panelReviews"></div>
-</div>
+      </div>
+      <h3 id="secLixeira" class="collapsible closed-sec" data-sec="secLixeiraBody">🗑️ Lixeira — apagados sem querer <span class="arrow">▾</span></h3>
+      <div id="secLixeiraBody" class="sec-body hidden-sec">
+      <p class="day-sub">Serve pra recuperar horário apagado sem querer: tudo que for desmarcado cai aqui, com nome e telefone. Toca em <b>Restaurar</b> e o horário volta marcado do jeitinho que estava.</p>
+      <div id="panelTrash"></div>
+      </div>
           </div>
   </section>
 
@@ -1055,6 +1060,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       reserved: Array.isArray(data.reserved)?data.reserved:[],
       waitlist: Array.isArray(data.waitlist)?data.waitlist:[],
       reviews: Array.isArray(data.reviews)?data.reviews:[],
+      trash: Array.isArray(data.trash)?data.trash:[],
       openDays: Array.isArray(data.openDays)?data.openDays:[],
       closedExtra: Array.isArray(data.closedExtra)?data.closedExtra:[],
       customHours: (data.customHours&&typeof data.customHours==="object")?data.customHours:{},
@@ -1083,14 +1089,24 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       .then(normalize);
   }
   function saveDB(db){
-    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,services:db.services||null,version:(db.version||1)+1,compact:packBookings(db.bookings)};
+    var payload={bookings:[],reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],trash:(db.trash||[]).slice(-60),openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,services:db.services||null,version:(db.version||1)+1,compact:packBookings(db.bookings)};
     return fetchTimeout(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},60000)
       .then(function(r){ if(!r.ok) throw new Error("PUT "+r.status);
-        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,services:db.services||null,version:payload.version}; });
+        return {bookings:db.bookings,reserved:db.reserved,waitlist:db.waitlist,reviews:db.reviews||[],trash:(db.trash||[]).slice(-60),openDays:db.openDays||[],closedExtra:db.closedExtra||[],customHours:db.customHours||{},notice:db.notice||null,prices:db.prices||{},hideTaxa:!!db.hideTaxa,services:db.services||null,version:payload.version}; });
   }
   // lê fresco, aplica a mudança, salva a lista completa
   // (tempo maior aqui: o banco gratuito às vezes demora dezenas de segundos e
   // o limite antigo de 20s cancelava a gravação/cancelamento no meio)
+  // cancelar nao apaga de vez: vai pra lixeira do painel, com historico, pra restaurar
+  function moveToTrash(fresh,b,by){
+    fresh.trash=fresh.trash||[];
+    fresh.trash.push({id:b.id,date:b.date,time:b.time,name:b.name||"",phone:b.phone||"",
+      service:b.service||"",price:Number(b.price)||0,payment:b.payment||"",obs:b.obs||"",
+      status:b.status||"pendente",remarcado:!!b.remarcado,
+      deletedAt:new Date().toISOString(),deletedBy:by||"painel"});
+    if(fresh.trash.length>60) fresh.trash=fresh.trash.slice(-60);
+    b.status="cancelado";
+  }
   function mutate(fn){
     return fetchDB(45000).then(function(fresh){
       var err=fn(fresh);
@@ -1579,7 +1595,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         panelAction(function(fresh){
           var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
           if(!b) return "Esse agendamento não existe mais.";
-          b.status="cancelado"; return null;
+          moveToTrash(fresh,b,"cliente"); return null;
         },"Agendamento cancelado. O horário ficou livre.",function(){ renderMyBookings(); });
         });
       });
@@ -1868,6 +1884,21 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         }).join("")
       : '<p class="empty">Ninguém na lista de espera.</p>';
 
+    var lixo=(DB.trash||[]).slice().reverse();
+    $("secLixeira").innerHTML="🗑️ Lixeira — apagados sem querer ("+lixo.length+') <span class="arrow">▾</span>';
+    $("panelTrash").innerHTML = lixo.length ? lixo.map(function(t){
+      var quando=""; try{ var d=new Date(t.deletedAt);
+        quando=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" às "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+      }catch(e){}
+      return '<div class="booking"><div class="top"><span class="time">'+esc(t.time)+'</span>'
+        +'<span class="who">'+esc(t.name||"Sem nome")+'</span><span class="badge pend">'+esc(fmtDateShort(t.date))+"</span></div>"
+        +'<div class="meta">Serviço: '+esc(t.service||"Não informado")+(t.payment?" · "+esc(t.payment):"")
+        +"<br>Telefone: "+esc(t.phone||"não informado")
+        +"<br>Apagado em "+quando+" · "+(t.deletedBy==="cliente"?"pelo próprio cliente":"pelo painel")+"</div>"
+        +'<div class="actions"><button type="button" class="act confirm" data-restore="'+esc(t.id)+'|'+esc(t.deletedAt)+'">↩️ Restaurar horário</button>'
+        +'<button type="button" class="act cancel" data-trashdel="'+esc(t.id)+'|'+esc(t.deletedAt)+'">Apagar de vez</button></div></div>';
+    }).join("") : '<p class="empty">Lixeira vazia. Nada foi apagado por enquanto.</p>';
+
     renderBusca();
     bindPanelActions(wl);
   }
@@ -2031,8 +2062,31 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       panelAction(function(fresh){
         var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
         if(!b) return "Esse agendamento não existe mais.";
-        b.status="cancelado"; return null;
-      },"Desmarcado. O horário já ficou livre para todo mundo.");
+        moveToTrash(fresh,b,"painel"); return null;
+      },"Desmarcado. O horário ficou livre. Se foi sem querer, tá na Lixeira do painel.");
+    });
+    on("[data-restore]",function(){
+      var chave=this.getAttribute("data-restore").split("|"), id=chave[0], delAt=chave[1];
+      panelAction(function(fresh){
+        var i=(fresh.trash||[]).findIndex(function(t){ return t.id===id && t.deletedAt===delAt; });
+        if(i<0) return "Esse item não tá mais na lixeira.";
+        var t=fresh.trash[i];
+        var choque=fresh.bookings.some(function(x){ return x.date===t.date && x.time===t.time && x.status!=="cancelado"; })
+          || (fresh.reserved||[]).some(function(r){ return r.date===t.date && r.time===t.time; });
+        if(choque) return "Ops! Outra pessoa já pegou esse horário. Ele continua na lixeira — escolhe outro horário pra esse cliente.";
+        fresh.bookings.push({id:t.id,date:t.date,time:t.time,name:t.name,phone:t.phone,service:t.service,
+          price:t.price,payment:t.payment,obs:t.obs||"",status:t.status||"pendente",remarcado:!!t.remarcado});
+        fresh.trash.splice(i,1);
+        return null;
+      },"Horário restaurado ✓ Voltou marcado do jeitinho que estava.");
+    });
+    on("[data-trashdel]",function(){
+      var chave=this.getAttribute("data-trashdel").split("|"), id=chave[0], delAt=chave[1];
+      if(!confirm("Apagar de vez da lixeira? Depois não tem como restaurar.")) return;
+      panelAction(function(fresh){
+        fresh.trash=(fresh.trash||[]).filter(function(t){ return !(t.id===id && t.deletedAt===delAt); });
+        return null;
+      },"Apagado de vez ✓");
     });
     on("[data-unreserve]",function(){
       var time=this.getAttribute("data-unreserve");
@@ -2667,7 +2721,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     panelAction(function(fresh){
       var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
       if(!b) return "Esse agendamento não existe mais.";
-      b.status="cancelado"; return null;
+      moveToTrash(fresh,b,"cliente"); return null;
     },"Agendamento cancelado. O horário ficou livre.",function(){
       lastBookingId=null;
       $("successBox").classList.remove("show");
@@ -2970,7 +3024,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802128";
+  var MINHA_VERSAO="1797802129";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
