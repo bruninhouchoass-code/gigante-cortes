@@ -753,7 +753,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       <div id="secAvalBody" class="sec-body hidden-sec">
       <div id="panelReviews"></div>
       </div>
-      <h3 id="secLixeira" class="collapsible closed-sec" data-sec="secLixeiraBody">🗑️ Lixeira — apagados sem querer <span class="arrow">▾</span></h3>
+      <h3 id="secLixeira" class="collapsible closed-sec" data-sec="secLixeiraBody">📜 Histórico de desmarcados <span class="arrow">▾</span></h3>
       <div id="secLixeiraBody" class="sec-body hidden-sec">
       <p class="day-sub">Serve pra recuperar horário apagado sem querer: tudo que for desmarcado cai aqui, com nome e telefone. Toca em <b>Restaurar</b> e o horário volta marcado do jeitinho que estava.</p>
       <div id="panelTrash"></div>
@@ -1885,7 +1885,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
       : '<p class="empty">Ninguém na lista de espera.</p>';
 
     var lixo=(DB.trash||[]).slice().reverse();
-    $("secLixeira").innerHTML="🗑️ Lixeira — apagados sem querer ("+lixo.length+') <span class="arrow">▾</span>';
+    $("secLixeira").innerHTML="📜 Histórico de desmarcados ("+lixo.length+') <span class="arrow">▾</span>';
     $("panelTrash").innerHTML = lixo.length ? lixo.map(function(t){
       var quando=""; try{ var d=new Date(t.deletedAt);
         quando=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" às "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
@@ -1897,7 +1897,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         +"<br>Apagado em "+quando+" · "+(t.deletedBy==="cliente"?"pelo próprio cliente":"pelo painel")+"</div>"
         +'<div class="actions"><button type="button" class="act confirm" data-restore="'+esc(t.id)+'|'+esc(t.deletedAt)+'">↩️ Restaurar horário</button>'
         +'<button type="button" class="act cancel" data-trashdel="'+esc(t.id)+'|'+esc(t.deletedAt)+'">Apagar de vez</button></div></div>';
-    }).join("") : '<p class="empty">Lixeira vazia. Nada foi apagado por enquanto.</p>';
+    }).join("") : '<p class="empty">Ninguém desmarcou nada por enquanto.</p>';
 
     renderBusca();
     bindPanelActions(wl);
@@ -2063,17 +2063,17 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
         var b=fresh.bookings.filter(function(x){return x.id===id;})[0];
         if(!b) return "Esse agendamento não existe mais.";
         moveToTrash(fresh,b,"painel"); return null;
-      },"Desmarcado. O horário ficou livre. Se foi sem querer, tá na Lixeira do painel.");
+      },"Desmarcado. O horário ficou livre. Se foi sem querer, tá no Histórico de desmarcados do painel.");
     });
     on("[data-restore]",function(){
       var chave=this.getAttribute("data-restore").split("|"), id=chave[0], delAt=chave[1];
       panelAction(function(fresh){
         var i=(fresh.trash||[]).findIndex(function(t){ return t.id===id && t.deletedAt===delAt; });
-        if(i<0) return "Esse item não tá mais na lixeira.";
+        if(i<0) return "Esse item não tá mais no histórico.";
         var t=fresh.trash[i];
         var choque=fresh.bookings.some(function(x){ return x.date===t.date && x.time===t.time && x.status!=="cancelado"; })
           || (fresh.reserved||[]).some(function(r){ return r.date===t.date && r.time===t.time; });
-        if(choque) return "Ops! Outra pessoa já pegou esse horário. Ele continua na lixeira — escolhe outro horário pra esse cliente.";
+        if(choque) return "Ops! Outra pessoa já pegou esse horário. Ele continua no histórico — escolhe outro horário pra esse cliente.";
         fresh.bookings.push({id:t.id,date:t.date,time:t.time,name:t.name,phone:t.phone,service:t.service,
           price:t.price,payment:t.payment,obs:t.obs||"",status:t.status||"pendente",remarcado:!!t.remarcado});
         fresh.trash.splice(i,1);
@@ -2082,7 +2082,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
     });
     on("[data-trashdel]",function(){
       var chave=this.getAttribute("data-trashdel").split("|"), id=chave[0], delAt=chave[1];
-      if(!confirm("Apagar de vez da lixeira? Depois não tem como restaurar.")) return;
+      if(!confirm("Apagar de vez do histórico? Depois não tem como restaurar.")) return;
       panelAction(function(fresh){
         fresh.trash=(fresh.trash||[]).filter(function(t){ return !(t.id===id && t.deletedAt===delAt); });
         return null;
@@ -3024,7 +3024,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box}img{max-widt
 <script>
 /* atualizacao automatica: se o site tiver versao nova, recarrega sozinho 1 vez */
 (function(){
-  var MINHA_VERSAO="1797802129";
+  var MINHA_VERSAO="1797802130";
   try{
     if(sessionStorage.getItem("gc-reloaded")===MINHA_VERSAO) return;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
